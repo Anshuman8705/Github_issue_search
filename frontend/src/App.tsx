@@ -21,6 +21,7 @@ const issueCount = new Intl.NumberFormat()
 
 export default function App() {
   const [draft, setDraft] = useState<Draft>({ title: '', body: '' })
+  const [savedDraft, setSavedDraft] = useState<Draft | null>(null)
   const [state, setState] = useState<SearchState>({ status: 'idle' })
   const [comparison, setComparison] = useState<Comparison | null>(null)
   const [errors, setErrors] = useState<FieldErrors>({})
@@ -40,16 +41,20 @@ export default function App() {
     const controller = new AbortController()
     let timer: number | undefined
     async function updateRepository() {
+      let retryDelay = 5000
       try {
         const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(12000)])
         const data = await getRepository(signal)
         if (controller.signal.aborted) return
         setRepository(data)
         setRepoUnavailable(false)
+        if (data.status === 'ready') retryDelay = 60000
       } catch {
         if (!controller.signal.aborted) setRepoUnavailable(true)
       } finally {
-        if (!controller.signal.aborted) timer = window.setTimeout(updateRepository, 60000)
+        if (!controller.signal.aborted) {
+          timer = window.setTimeout(updateRepository, retryDelay)
+        }
       }
     }
     void updateRepository()
@@ -86,13 +91,14 @@ export default function App() {
 
     inFlight.current = true
     setState({ status: 'loading' })
+    const submitted = { title, body: value.body }
     try {
-      const submitted = { title, body: value.body }
       const results = await searchIssues(repository.slug, submitted, AbortSignal.timeout(12000))
       if (results.issues.length > 0) setDetailsOpen(false)
       setState({ status: 'results', ...results, draft: submitted })
     } catch (error) {
-      setState({ status: 'error', indexing: error instanceof SearchRequestError && error.indexing })
+      setState({ status: 'error', draft: submitted,
+        indexing: error instanceof SearchRequestError && error.indexing })
     } finally {
       inFlight.current = false
     }
@@ -104,9 +110,23 @@ export default function App() {
   }
 
   function tryExample() {
-    if (!repository?.example) return
+    if (!repository?.example || !canSearch) return
+    if (!savedDraft && (draft.title || draft.body) &&
+        (draft.title !== repository.example.title || draft.body !== repository.example.body)) {
+      setSavedDraft(draft)
+    }
     setDraft(repository.example)
     void runSearch(repository.example)
+  }
+
+  function restoreDraft() {
+    if (!savedDraft) return
+    setDraft(savedDraft)
+    setSavedDraft(null)
+    setErrors({})
+    setDetailsOpen(true)
+    setState({ status: 'idle' })
+    titleRef.current?.focus()
   }
 
   return (
@@ -186,15 +206,23 @@ export default function App() {
                 sx={{ minHeight: 48 }}>
                 {loading ? 'Searching…' : 'Search issues'}
               </Button>
-              {repository?.example && <Button type="button" disabled={!canSearch} onClick={tryExample}
-                sx={{ alignSelf: 'flex-start', px: 0, my: -1, textDecoration: 'underline',
-                  textUnderlineOffset: '3px' }}>
-                Try an example
-              </Button>}
+              {savedDraft ? (
+                <Button type="button" disabled={loading} onClick={restoreDraft}
+                  sx={{ alignSelf: 'flex-start', px: 0, my: -1 }}>
+                  Restore my draft
+                </Button>
+              ) : repository?.example && (
+                <Button type="button" disabled={!canSearch} onClick={tryExample}
+                  sx={{ alignSelf: 'flex-start', px: 0, my: -1, textDecoration: 'underline',
+                    textUnderlineOffset: '3px' }}>
+                  Try an example
+                </Button>
+              )}
             </Stack>
           </Paper>
 
-          <SearchResults state={state} headingRef={resultsRef} onRetry={() => void runSearch(draft)}
+          <SearchResults state={state} headingRef={resultsRef}
+            onRetry={() => { if (state.status === 'error') void runSearch(state.draft) }}
             onCompare={setComparison} />
         </Box>
       </Box>

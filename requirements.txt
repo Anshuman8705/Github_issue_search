@@ -1,3 +1,4 @@
 psycopg[binary]==3.2.13
-fastapi==0.121.3
+fastapi==0.165.0
+starlette==1.10.0
 uvicorn==0.38.0

@@ -102,6 +102,13 @@ def index_metadata(db):
     return None, None
 
 
+def feedback_schema_ready(db):
+    return db.execute("""
+        SELECT to_regclass('search_requests') IS NOT NULL
+           AND to_regclass('search_feedback') IS NOT NULL
+    """).fetchone()[0]
+
+
 def preferred_method():
     mode = os.environ.get("ISSUE_SEARCH_METHOD", "hybrid")
     return mode if mode in METHODS else "keyword"
@@ -116,6 +123,10 @@ def live():
 def ready():
     try:
         with connect() as db:
+            db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+            if not feedback_schema_ready(db):
+                return error_response(503, "schema_not_ready", "The database needs to be initialized.",
+                                      uuid4().hex)
             version, _ = index_metadata(db)
             if version:
                 semantic = False
@@ -125,7 +136,10 @@ def ready():
                         semantic = True
                     except ModelUnavailable:
                         pass
-                return {"status": "ready", "index_version": version, "semantic_available": semantic}
+                return JSONResponse(
+                    {"status": "ready", "index_version": version, "semantic_available": semantic},
+                    headers={"Cache-Control": "no-store"},
+                )
     except psycopg.Error:
         pass
     return error_response(503, "index_not_ready", "No issue index is ready yet.", uuid4().hex)
@@ -136,6 +150,9 @@ def repositories():
     try:
         with connect() as db:
             db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+            if not feedback_schema_ready(db):
+                return error_response(503, "schema_not_ready", "The database needs to be initialized.",
+                                      uuid4().hex)
             version, updated = index_metadata(db)
             count, title = db.execute("""
                 SELECT (SELECT count(*) FROM issues), (

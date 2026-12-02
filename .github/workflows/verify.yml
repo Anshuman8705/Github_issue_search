@@ -64,8 +64,7 @@ jobs:
           docker compose --profile app build app
       - name: Prepare a fresh database and start the app
         run: |
-          docker compose --profile app up -d --wait --wait-timeout 90 db
-          docker compose --profile app run --rm --no-deps app python -m app.cli init-db
+          docker compose --profile app up -d app
           docker compose --profile app run --rm --no-deps app python -m app.cli load-pilot
           docker compose --profile app run --rm --no-deps sync python -m app.cli watch --help
           docker compose --profile app up -d --wait --wait-timeout 90 app

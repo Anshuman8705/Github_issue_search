@@ -14,11 +14,13 @@ npm.cmd --prefix frontend run build
 
 Open [Issue Search on localhost](http://127.0.0.1:8000) and click **Try an example**. The example comes from an issue in the active PostgreSQL index. The repository name, indexed issue count, and last index update also come from the API and refresh once a minute. Search does not send draft text to GitHub or save it in the database.
 
+If you already entered a draft, **Restore my draft** brings back its title and description after you try the example.
+
 Choose **Compare with my draft** on a result to read the submitted draft beside the original GitHub report. Shared phrases and identifiers are highlighted in both panels. The comparison uses the same index version as the search result, and the draft stays in the browser during comparison.
 
 Choose **Duplicate** or **Not a duplicate** on each result. You can change your choice while viewing that search. PostgreSQL stores one choice per search and result, linked to the index, ranking version, and method used. Feedback records contain no draft text.
 
-For an existing installation, run `python -m app.cli init-db` against its database before starting the updated app. In Docker, use the `init-db` command from the Compose instructions below with the newly built image. The migration preserves the current issue index.
+On native installations, run `python -m app.cli init-db` when upgrading. Docker Compose applies the schema automatically before starting the app and sync worker. The migration preserves the current issue index.
 
 For frontend development, start FastAPI as above. In a second window, run `npm.cmd --prefix frontend run dev` and open the address Vite prints. Vite proxies the search endpoint to FastAPI on port 8000.
 
@@ -141,15 +143,13 @@ $env:Path = "$env:LOCALAPPDATA\Programs\DockerDesktop\resources\bin;$env:Path"
 ```
 
 ```powershell
-docker compose --profile app up -d --wait db
 docker compose --profile app build app
-docker compose --profile app run --rm --no-deps app python -m app.cli init-db
 docker compose --profile app up -d --wait app sync
 ```
 
 Open [the local container app](http://127.0.0.1:8000) once the first sync finishes. Set `ISSUE_SEARCH_SYNC_PAGES` or `ISSUE_SEARCH_SYNC_INTERVAL_SECONDS` before startup to change the default of three GitHub pages every 15 minutes. `GITHUB_TOKEN` is optional and is passed to the sync worker. This image uses keyword fallback by default. Run `docker compose --profile app down` to stop the stack and keep the database volume.
 
-For the offline demo, stop `sync`, run `docker compose --profile app run --rm --no-deps app python -m app.cli load-pilot`, and start only `app`.
+For the offline demo, stop `sync`, run `docker compose --profile app up -d app` to initialize the database, then run `docker compose --profile app run --rm --no-deps app python -m app.cli load-pilot`.
 
 Pass `--build-arg INSTALL_SEMANTIC=true` when building an image that should include CPU inference dependencies. For that runtime, mount the checked model files, set `ISSUE_SEARCH_MODEL_DIR` to the mount, and run `build-embeddings` against the active database.
 

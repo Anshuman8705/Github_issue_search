@@ -20,7 +20,7 @@ export type Issue = {
 export type SearchState =
   | { status: 'idle' }
   | { status: 'loading' }
-  | { status: 'error'; indexing: boolean }
+  | { status: 'error'; indexing: boolean; draft: Draft }
   | { status: 'results'; issues: Issue[]; fallback: boolean; draft: Draft; indexVersion: string; requestId: string }
 
 export type IssueDetails = Pick<Issue, 'issue_number' | 'title'> & { body: string }

@@ -1,12 +1,15 @@
+import json
 import os
 import unittest
 from copy import deepcopy
 from pathlib import Path
+from unittest.mock import patch
 from uuid import uuid4
 
 import psycopg
 from psycopg import sql
 
+from app.api import main as api
 from app.ingest.pilot import activate_snapshot, rollback_snapshot
 from app.search.model import ModelUnavailable
 from app.search.retrieval import build_embeddings, fuse, retrieve
@@ -21,6 +24,44 @@ def fake_encoder(texts):
 class RetrievalTest(unittest.TestCase):
     def test_fusion_uses_agreement_and_stable_ties(self):
         self.assertEqual(fuse([(2,), (3,)], [(1,), (3,)]), [(3,), (1,), (2,)])
+
+    def test_readiness_requires_the_feedback_migration(self):
+        dsn = os.environ["DATABASE_URL"]
+        name = f"readiness_test_{uuid4().hex}"
+        namespace = sql.Identifier(name)
+        migrations = sorted(MIGRATIONS.glob("*.sql"))
+
+        def connect():
+            return psycopg.connect(dsn, options=f"-c search_path={name}")
+
+        with psycopg.connect(dsn, autocommit=True) as admin:
+            admin.execute(sql.SQL("CREATE SCHEMA {}").format(namespace))
+            try:
+                with connect() as connection:
+                    for migration in migrations[:2]:
+                        connection.execute(migration.read_text(encoding="utf-8"))
+                    connection.execute("""
+                        INSERT INTO issues (issue_number, title, body, state, created_at)
+                        VALUES (1, 'CSV export crashes', '', 'open', now())
+                    """)
+
+                with patch.object(api, "connect", side_effect=connect):
+                    for response in (api.ready(), api.repositories()):
+                        self.assertEqual(response.status_code, 503)
+                        self.assertEqual(json.loads(response.body)["error"]["code"], "schema_not_ready")
+
+                    with connect() as connection:
+                        for migration in migrations:
+                            connection.execute(migration.read_text(encoding="utf-8"))
+
+                    ready = api.ready()
+                    self.assertEqual(ready.status_code, 200)
+                    self.assertEqual(ready.headers["Cache-Control"], "no-store")
+                    self.assertEqual(json.loads(ready.body)["index_version"], "legacy")
+                    repository = json.loads(api.repositories().body)["repos"][0]
+                    self.assertEqual(repository["issue_count"], 1)
+            finally:
+                admin.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(namespace))
 
     def test_snapshot_refresh_reuses_vectors_and_rollback_restores_text(self):
         original = {
