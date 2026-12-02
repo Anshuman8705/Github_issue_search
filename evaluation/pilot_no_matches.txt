@@ -1,0 +1,5 @@
+Notebook cell output stays blank after restarting the Python kernel
+Markdown preview misrenders footnotes with square brackets
+Screen reader skips nested folders in the Explorer tree
+Diff editor ignores trailing newline in a JSON settings file
+Find in Files skips symlinked folders inside the workspace

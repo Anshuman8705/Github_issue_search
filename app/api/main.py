@@ -1,0 +1,173 @@
+"""Browser and API entry point for the VS Code duplicate finder."""
+
+import logging
+import os
+from pathlib import Path
+from time import perf_counter
+from typing import Annotated, Literal
+from uuid import uuid4
+
+import psycopg
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, StringConstraints
+
+from app.ingest.pilot import REPOSITORY
+from app.search.model import ModelUnavailable, get_encoder, model_directory
+from app.search.retrieval import METHODS, RANKING_VERSION, embeddings_ready, retrieve
+
+app = FastAPI(title="GitHub Issue Search")
+logger = logging.getLogger("uvicorn.error.issue_search")
+frontend = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+
+
+class SearchDraft(BaseModel):
+    repo_slug: str
+    title: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=3, max_length=200,
+                               pattern=r"^[^\x00]*$")
+    ]
+    body: Annotated[str, StringConstraints(max_length=8000, pattern=r"^[^\x00]*$")] = ""
+
+
+class IssueResult(BaseModel):
+    issue_number: int
+    title: str
+    state: Literal["open", "closed"]
+    excerpt: str
+    url: str
+
+
+class SearchResponse(BaseModel):
+    request_id: str
+    index_version: str
+    ranking_version: str
+    method: Literal["keyword", "semantic", "hybrid"]
+    fallback: bool = False
+    results: list[IssueResult]
+
+
+def error_response(status: int, code: str, message: str, request_id: str) -> JSONResponse:
+    return JSONResponse(
+        status_code=status,
+        content={"error": {"code": code, "message": message}, "request_id": request_id},
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(_request: Request, _error: RequestValidationError) -> JSONResponse:
+    return error_response(
+        422, "invalid_draft",
+        "Enter a title of 3 to 200 characters and a description of up to 8,000 characters.",
+        uuid4().hex,
+    )
+
+
+def connect():
+    dsn = os.environ.get("DATABASE_URL")
+    if not dsn:
+        raise psycopg.OperationalError("DATABASE_URL is missing")
+    return psycopg.connect(dsn, connect_timeout=5, options="-c statement_timeout=5000")
+
+
+def index_metadata(db):
+    version = db.execute("SELECT active_version, activated_at FROM issue_index").fetchone()
+    if version is not None:
+        return version
+    if db.execute("SELECT EXISTS (SELECT 1 FROM issues)").fetchone()[0]:
+        return "legacy", None
+    return None, None
+
+
+def preferred_method():
+    mode = os.environ.get("ISSUE_SEARCH_METHOD", "hybrid")
+    return mode if mode in METHODS else "keyword"
+
+
+@app.get("/health/live")
+def live():
+    return {"status": "ok"}
+
+
+@app.get("/health/ready")
+def ready():
+    try:
+        with connect() as db:
+            version, _ = index_metadata(db)
+            if version:
+                semantic = False
+                if embeddings_ready(db):
+                    try:
+                        get_encoder(model_directory())
+                        semantic = True
+                    except ModelUnavailable:
+                        pass
+                return {"status": "ready", "index_version": version, "semantic_available": semantic}
+    except psycopg.Error:
+        pass
+    return error_response(503, "index_not_ready", "No issue index is ready yet.", uuid4().hex)
+
+
+@app.get("/api/v1/repos")
+def repositories():
+    try:
+        with connect() as db:
+            version, updated = index_metadata(db)
+        return {"repos": [{
+            "slug": REPOSITORY, "status": "ready" if version else "not_indexed",
+            "index_version": version, "last_sync_at": updated,
+        }]}
+    except psycopg.Error:
+        return error_response(503, "search_unavailable", "Search is temporarily unavailable.",
+                              uuid4().hex)
+
+
+@app.post("/api/v1/search", response_model=SearchResponse)
+def search_issues(draft: SearchDraft) -> JSONResponse:
+    started = perf_counter()
+    request_id = uuid4().hex
+    if draft.repo_slug != REPOSITORY:
+        return error_response(404, "unsupported_repository", "Choose the VS Code repository.",
+                              request_id)
+
+    method = preferred_method()
+    fallback = False
+    try:
+        with connect() as db:
+            db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+            version, _ = index_metadata(db)
+            if version is None:
+                return error_response(503, "index_not_ready", "No issue index is ready yet.", request_id)
+            try:
+                matches = retrieve(db, draft.title, draft.body, method=method)
+            except ModelUnavailable:
+                fallback = True
+                method = "keyword"
+                matches = retrieve(db, draft.title, draft.body, method=method)
+            response = SearchResponse(
+                request_id=request_id, index_version=version, ranking_version=RANKING_VERSION,
+                method=method, fallback=fallback, results=matches,
+            )
+            logger.info("Search request_id=%s method=%s index=%s results=%d duration_ms=%.1f",
+                        request_id, method, version[:12], len(matches),
+                        (perf_counter() - started) * 1000)
+            return JSONResponse(response.model_dump(), headers={"Cache-Control": "no-store"})
+    except psycopg.Error as error:
+        logger.warning("Search database unavailable request_id=%s sqlstate=%s",
+                       request_id, error.sqlstate)
+
+    return error_response(
+        503, "search_unavailable", "Search is temporarily unavailable. Try again in a moment.",
+        request_id,
+    )
+
+
+if (frontend / "index.html").is_file():
+    app.mount("/assets", StaticFiles(directory=frontend / "assets"), name="frontend-assets")
+
+    @app.get("/", include_in_schema=False)
+    def search_page() -> FileResponse:
+        return FileResponse(frontend / "index.html")

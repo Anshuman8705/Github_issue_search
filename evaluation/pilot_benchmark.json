@@ -1,0 +1,222 @@
+{
+  "corpus": "pilot_snapshot.json",
+  "corpus_sha256": "11836b83ee34f9af8cb55ee0e628f4c9caef91102655c674c684b32c51601806",
+  "issues": 69,
+  "model_revision": "minilm-avx2-mean-v1-1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "ranking_version": "keyword-minilm-rrf60-v1",
+  "methods": {
+    "keyword": {
+      "hits_at_3": 4,
+      "hits_at_5": 5,
+      "positive_queries": 5,
+      "mean_reciprocal_rank_at_5": 0.85,
+      "no_match_queries": 5,
+      "no_match_queries_with_suggestions": 5,
+      "p95_retrieval_ms": 12.99,
+      "cases": [
+        {
+          "draft_issue": 332008,
+          "expected_issue": 299889,
+          "rank": 1,
+          "top_five": [
+            299889,
+            321290,
+            300193,
+            331967,
+            300191
+          ]
+        },
+        {
+          "draft_issue": 256970,
+          "expected_issue": 256882,
+          "rank": 1,
+          "top_five": [
+            256882,
+            256765,
+            256746,
+            256710,
+            256775
+          ]
+        },
+        {
+          "draft_issue": 300419,
+          "expected_issue": 295372,
+          "rank": 1,
+          "top_five": [
+            295372,
+            256970,
+            300182,
+            285700,
+            285703
+          ]
+        },
+        {
+          "draft_issue": 285769,
+          "expected_issue": 282752,
+          "rank": 4,
+          "top_five": [
+            256970,
+            285703,
+            256765,
+            282752,
+            256775
+          ]
+        },
+        {
+          "draft_issue": 332104,
+          "expected_issue": 321290,
+          "rank": 1,
+          "top_five": [
+            321290,
+            332008,
+            299889,
+            300191,
+            300192
+          ]
+        }
+      ]
+    },
+    "semantic": {
+      "hits_at_3": 5,
+      "hits_at_5": 5,
+      "positive_queries": 5,
+      "mean_reciprocal_rank_at_5": 0.8,
+      "no_match_queries": 5,
+      "no_match_queries_with_suggestions": 5,
+      "p95_retrieval_ms": 24.42,
+      "cases": [
+        {
+          "draft_issue": 332008,
+          "expected_issue": 299889,
+          "rank": 1,
+          "top_five": [
+            299889,
+            321290,
+            331823,
+            285699,
+            331807
+          ]
+        },
+        {
+          "draft_issue": 256970,
+          "expected_issue": 256882,
+          "rank": 1,
+          "top_five": [
+            256882,
+            256710,
+            256746,
+            256765,
+            256775
+          ]
+        },
+        {
+          "draft_issue": 300419,
+          "expected_issue": 295372,
+          "rank": 2,
+          "top_five": [
+            300182,
+            295372,
+            285703,
+            300251,
+            285702
+          ]
+        },
+        {
+          "draft_issue": 285769,
+          "expected_issue": 282752,
+          "rank": 2,
+          "top_five": [
+            285714,
+            282752,
+            256797,
+            285703,
+            285702
+          ]
+        },
+        {
+          "draft_issue": 332104,
+          "expected_issue": 321290,
+          "rank": 1,
+          "top_five": [
+            321290,
+            332008,
+            300280,
+            300191,
+            332057
+          ]
+        }
+      ]
+    },
+    "hybrid": {
+      "hits_at_3": 5,
+      "hits_at_5": 5,
+      "positive_queries": 5,
+      "mean_reciprocal_rank_at_5": 1.0,
+      "no_match_queries": 5,
+      "no_match_queries_with_suggestions": 5,
+      "p95_retrieval_ms": 22.6,
+      "cases": [
+        {
+          "draft_issue": 332008,
+          "expected_issue": 299889,
+          "rank": 1,
+          "top_five": [
+            299889,
+            321290,
+            300193,
+            285699,
+            331967
+          ]
+        },
+        {
+          "draft_issue": 256970,
+          "expected_issue": 256882,
+          "rank": 1,
+          "top_five": [
+            256882,
+            256710,
+            256765,
+            256746,
+            256775
+          ]
+        },
+        {
+          "draft_issue": 300419,
+          "expected_issue": 295372,
+          "rank": 1,
+          "top_five": [
+            295372,
+            300182,
+            285703,
+            300251,
+            256970
+          ]
+        },
+        {
+          "draft_issue": 285769,
+          "expected_issue": 282752,
+          "rank": 1,
+          "top_five": [
+            282752,
+            285703,
+            256970,
+            256797,
+            256765
+          ]
+        },
+        {
+          "draft_issue": 332104,
+          "expected_issue": 321290,
+          "rank": 1,
+          "top_five": [
+            321290,
+            332008,
+            300191,
+            332057,
+            299889
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,141 @@
+# GitHub Issue Search and Duplicate Finder
+
+Enter a draft report to find up to three related issues from VS Code. Each result includes the issue number, status, a short passage from the report, and a GitHub link.
+
+## Run the web app
+
+Follow the database and Python setup below through `load-pilot`. In the same PowerShell window, from the project folder, build the frontend with Node.js 22.12 or later and start FastAPI.
+
+```powershell
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
+& $python -m uvicorn app.api.main:app --host 127.0.0.1 --port 8000
+```
+
+Open [Issue Search on localhost](http://127.0.0.1:8000) and click **Try an example**. The app searches the imported PostgreSQL snapshot. It does not send draft text to GitHub or save it in the database.
+
+For frontend development, start FastAPI as above. In a second window, run `npm.cmd --prefix frontend run dev` and open the address Vite prints. Vite proxies the search endpoint to FastAPI on port 8000.
+
+## Run the pilot
+
+Open PowerShell in the project folder. You need Python 3.12 and a dedicated PostgreSQL database. Docker Compose can start a local database on port 55432. If you already have PostgreSQL running, create an empty database for this pilot and set `DATABASE_URL` to its connection URL.
+
+```powershell
+docker compose up -d --wait db
+$env:DATABASE_URL = 'postgresql://issue_search:issue_search_local@127.0.0.1:55432/issue_search'
+
+python -m venv .venv
+$python = '.\.venv\Scripts\python.exe'
+& $python -m pip install -r requirements.txt
+& $python -m app.cli init-db
+& $python -m app.cli load-pilot
+& $python -m app.cli search 'Export Chat as Zip fails from a remote session'
+& $python -m app.cli evaluate
+& $python -m unittest discover -s tests -v
+```
+
+The included snapshot lets you run the demo without contacting GitHub. Use a dedicated database because `load-pilot` replaces this pilot's `issues` table contents in one transaction. If loading fails, PostgreSQL keeps the previous contents.
+
+The search command also accepts an optional description using `--body`.
+
+## Enable local search by meaning
+
+Keyword search works as soon as the snapshot is loaded. To enable the hybrid default, install the CPU inference packages and build the vectors. The bundled MiniLM export targets x86-64 CPUs with AVX2.
+
+```powershell
+& $python -m pip install -r requirements-semantic.txt
+& $python -m app.cli fetch-model
+& $python -m app.cli build-embeddings
+& $python -m app.cli benchmark
+```
+
+`fetch-model` verifies the pinned files in `.models/` and downloads missing or invalid copies. Set `ISSUE_SEARCH_MODEL_DIR` to use a different directory. Searches run entirely on the local model. When the model or vectors are unavailable, the browser displays a keyword-only notice and can still search the active snapshot.
+
+Set `ISSUE_SEARCH_METHOD` to `keyword`, `semantic`, or `hybrid` to choose the server ranking. The CLI also accepts `search "draft title" --method hybrid`. When pgvector is installed and enabled with `CREATE EXTENSION vector;`, dense search uses its cosine operator. Standard PostgreSQL computes the same ranking from normalized vectors with array arithmetic. Both paths use exact search.
+
+## Where the data comes from
+
+`evaluation/pilot_pairs.csv` records five public VS Code duplicates and links to the closure evidence. `evaluation/pilot_snapshot.json` contains those drafts, their known originals, and a sample of bug reports from up to 30 days before each draft. The GitHub response supplied the titles, descriptions, states, and filing times. [GitHub Issues API](https://docs.github.com/en/rest/issues/issues)
+
+The evaluator searches using the five draft titles. Each search excludes its own report and any issue filed at or after its filing time. The snapshot captures the current titles and descriptions, which may include edits made after filing. Treat the results as a sanity check for the first milestone. A broader benchmark needs more verified positives, no-match examples, and held-out queries.
+
+## Pilot results
+
+The benchmark creates an isolated PostgreSQL schema, imports the same frozen data for all three methods, and evaluates five known duplicates plus five authored no-match drafts scoped to the 69-issue corpus. The measured run used Python 3.12, PostgreSQL 18.6, and CPU MiniLM on Windows.
+
+| Method | Original in top 3 | Original in top 5 | Mean reciprocal rank at 5 | No-match drafts with suggestions | Warm retrieval p95 |
+|---|---:|---:|---:|---:|---:|
+| Keyword | 4/5 | 5/5 | 0.85 | 5/5 | 12.99 ms |
+| Semantic | 5/5 | 5/5 | 0.80 | 5/5 | 24.42 ms |
+| Hybrid | 5/5 | 5/5 | 1.00 | 5/5 | 22.60 ms |
+
+Hybrid ranked every known original first, including the [terminal-toggle shortcut original](https://github.com/microsoft/vscode/issues/282752) that keyword search ranked fourth. Hybrid is the web default on this evidence. Every method returned suggestions for the five no-match drafts, so users still need to check the original reports. This pilot used no confidence cutoff and is too small for a general accuracy claim.
+
+A separate run of 20 warm localhost HTTP requests measured **279.04 ms p95** for the hybrid API. The table above measures retrieval inside the benchmark and excludes HTTP and database connection setup.
+
+`evaluation/pilot_benchmark.json` records individual ranks and the corpus hash. For a larger held-out evaluation, pass `--snapshot`, `--pairs`, and `--no-matches` to the benchmark command.
+
+## Refresh and roll back
+
+```powershell
+& $python -m app.cli refresh --pages 3 --embed
+& $python -m app.cli rollback
+& $python -m app.cli build-embeddings
+```
+
+`refresh` fetches open and closed records from the newest GitHub pages and skips pull requests. The page count defines the active window, so issues outside it leave the index. The database keeps the prior snapshot until the next distinct activation. With `--embed`, the issue update and any new vectors commit together. A repeated import reuses embeddings for unchanged text, and a failed import preserves the previous searchable state. After rollback or a refresh without `--embed`, build any missing vectors to restore hybrid coverage.
+
+To fetch a separate sample using the same five pairs:
+
+```powershell
+& $python -m app.cli fetch-pilot --output evaluation/pilot_refreshed.json
+& $python -m app.cli load-pilot --snapshot evaluation/pilot_refreshed.json
+```
+
+GitHub may rate-limit anonymous requests. On a rate-limit error, wait before retrying or set an optional `GITHUB_TOKEN` for the fetch command.
+
+## How it works
+
+The import command writes the public issues to PostgreSQL. The generated search index gives title words more weight than words in the description. The search command ranks matching issues and quotes a passage from the result. The evaluation command reports hits in the top three and five, plus mean reciprocal rank, which rewards finding the answer higher in the list. [PostgreSQL full-text search](https://www.postgresql.org/docs/current/textsearch-controls.html)
+
+## Web architecture
+
+The React and TypeScript UI in `frontend/` uses Material UI and the lavender and orange palette from the project Figma design. Vite builds the assets, and FastAPI serves the built app and the search endpoint on the same origin. The importer and model setup run separately.
+
+```mermaid
+flowchart LR
+    G[GitHub Issues] --> I[Refresh CLI]
+    I --> P[(PostgreSQL)]
+    M[Local MiniLM] --> P
+    B[React browser UI] --> A[FastAPI]
+    A --> M
+    A --> P
+    P --> R[Keyword and semantic ranking]
+    R --> B
+```
+
+The API exposes `POST /api/v1/search`, `GET /api/v1/repos`, and `GET /health/live` and `/health/ready`. Readiness reports the active index and whether semantic search is available.
+
+## Run both services in Docker
+
+With a running Docker engine and a Compose version that supports `--wait`, start the database and build the app. Load the pilot snapshot into a fresh database or when you want to replace the indexed data with the demo.
+
+If a per-user Windows installation of Docker Desktop is missing from PowerShell's PATH, make its CLI and credential helper available in the current shell:
+
+```powershell
+$env:Path = "$env:LOCALAPPDATA\Programs\DockerDesktop\resources\bin;$env:Path"
+```
+
+```powershell
+docker compose --profile app up -d --wait db
+docker compose --profile app build app
+docker compose --profile app run --rm --no-deps app python -m app.cli init-db
+docker compose --profile app run --rm --no-deps app python -m app.cli load-pilot
+docker compose --profile app up -d --wait app
+```
+
+Open [the local container app](http://127.0.0.1:8000) and click **Try an example**. This image uses keyword fallback by default. Run `docker compose --profile app down` to stop the stack and keep the database volume.
+
+Pass `--build-arg INSTALL_SEMANTIC=true` when building an image that should include CPU inference dependencies. For that runtime, mount the checked model files, set `ISSUE_SEARCH_MODEL_DIR` to the mount, and run `build-embeddings` against the active database.
+
+The **Verify** workflow builds the frontend, tests PostgreSQL and pgvector, and starts a fresh Compose stack to check frontend assets, readiness, and a real search from the pilot snapshot. It runs on pushes and pull requests, and can be started manually from the Actions tab.
