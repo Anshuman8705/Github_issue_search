@@ -205,6 +205,6 @@ Start the Dockerfile's default web process on port 8000. Run `python -m app.cli 
 
 ### Vercel deployment
 
-Import the repository root as a FastAPI project. The Vercel build compiles the React app and bundles the checksum-verified MiniLM model. Connect a dedicated PostgreSQL database to the production environment with `DATABASE_URL` and `DATABASE_URL_UNPOOLED`. The refresh uses the direct connection for its PostgreSQL advisory lock.
+Import the repository root as a FastAPI project. The Vercel build compiles the React app and bundles the checksum-verified MiniLM model. Connect a dedicated PostgreSQL database to the production environment with `DATABASE_URL` and a direct connection named `DATABASE_URL_UNPOOLED` or `POSTGRES_URL_NON_POOLING`. The refresh uses the direct connection for its PostgreSQL advisory lock.
 
 Set a randomly generated `CRON_SECRET` in Vercel's production environment before deployment. The configured daily job calls `/api/internal/refresh`, which checks this secret, initializes a fresh database, and refreshes the issue index and embeddings. To initialize a new deployment immediately, send a single `GET` to that route with the same secret in an `Authorization: Bearer` header. Keep the secret in your environment or secret manager. Verify readiness and sync status using the health endpoints above.

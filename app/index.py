@@ -21,7 +21,9 @@ def scheduled_refresh(request: Request):
     if not secret or not compare_digest(authorization, f"Bearer {secret}".encode("utf-8")):
         return error_response(401, "unauthorized", "Authorization is required.", uuid4().hex)
 
-    dsn = os.environ.get("DATABASE_URL_UNPOOLED") or os.environ.get("DATABASE_URL")
+    dsn = os.environ.get("DATABASE_URL_UNPOOLED") or os.environ.get("POSTGRES_URL_NON_POOLING")
+    if not dsn and os.environ.get("VERCEL") != "1":
+        dsn = os.environ.get("DATABASE_URL")
     if not dsn:
         return error_response(503, "database_unavailable", "The refresh database is unavailable.", uuid4().hex)
 
