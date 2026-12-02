@@ -17,6 +17,7 @@ services:
 
   app:
     profiles: [app]
+    image: issue-search:local
     build: .
     environment:
       DATABASE_URL: postgresql://issue_search:issue_search_local@db:5432/issue_search
@@ -30,6 +31,20 @@ services:
       interval: 5s
       timeout: 4s
       retries: 12
+
+  sync:
+    profiles: [app]
+    image: issue-search:local
+    pull_policy: never
+    restart: unless-stopped
+    command: ["python", "-m", "app.cli", "watch", "--pages", "${ISSUE_SEARCH_SYNC_PAGES:-3}",
+              "--interval", "${ISSUE_SEARCH_SYNC_INTERVAL_SECONDS:-900}"]
+    environment:
+      - DATABASE_URL=postgresql://issue_search:issue_search_local@db:5432/issue_search
+      - GITHUB_TOKEN
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   postgres_data:

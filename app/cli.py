@@ -5,6 +5,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from time import sleep
 
 import psycopg
 
@@ -19,6 +20,31 @@ ROOT = Path(__file__).resolve().parents[1]
 PAIRS = ROOT / "evaluation" / "pilot_pairs.csv"
 SNAPSHOT = ROOT / "evaluation" / "pilot_snapshot.json"
 MIGRATIONS = ROOT / "migrations"
+REFRESH_LOCK = 43861960
+
+
+def refresh_index(dsn, pages, embed):
+    with psycopg.connect(dsn, autocommit=True, connect_timeout=5) as connection:
+        if not connection.execute("SELECT pg_try_advisory_lock(%s)", (REFRESH_LOCK,)).fetchone()[0]:
+            print("An index refresh is already running.", flush=True)
+            return
+        snapshot = fetch_recent_snapshot(pages)
+        with connection.transaction():
+            count = activate_snapshot(connection, snapshot)
+            embedded = build_embeddings(connection) if embed else None
+        print(f"Activated {count} issues.", flush=True)
+        if embedded is not None:
+            print(f"Embedded {embedded} new or changed issues.", flush=True)
+
+
+def watch_index(dsn, pages, embed, interval):
+    while True:
+        try:
+            refresh_index(dsn, pages, embed)
+        except (psycopg.Error, ValueError, OSError, KeyError, TypeError, ModelUnavailable) as error:
+            print(f"Index refresh failed ({type(error).__name__}). Retrying in {interval} seconds.",
+                  file=sys.stderr, flush=True)
+        sleep(interval)
 
 
 def main():
@@ -30,8 +56,12 @@ def main():
     load = commands.add_parser("load-pilot", help="Load a local snapshot into a dedicated database.")
     load.add_argument("--snapshot", type=Path, default=SNAPSHOT)
     refresh = commands.add_parser("refresh", help="Replace the active index with recent GitHub issues.")
-    refresh.add_argument("--pages", type=int, choices=range(1, 21), default=3, metavar="1–20")
-    refresh.add_argument("--embed", action="store_true", help="Build vectors before activating the refresh.")
+    watch = commands.add_parser("watch", help="Refresh the GitHub issue index on a schedule.")
+    for command in (refresh, watch):
+        command.add_argument("--pages", type=int, choices=range(1, 21), default=3, metavar="1–20")
+        command.add_argument("--embed", action="store_true", help="Build vectors before activating the refresh.")
+    watch.add_argument("--interval", type=int, default=900, metavar="SECONDS",
+                       help="Seconds between refresh attempts (minimum 60, default 900).")
     commands.add_parser("rollback", help="Restore the previous searchable issue snapshot.")
     commands.add_parser("fetch-model", help="Download the pinned model for offline CPU inference.")
     commands.add_parser("build-embeddings", help="Create embeddings for new or changed issues.")
@@ -45,6 +75,8 @@ def main():
     comparison.add_argument("--pairs", type=Path, default=PAIRS)
     comparison.add_argument("--no-matches", type=Path, default=NO_MATCHES)
     args = parser.parse_args()
+    if args.command == "watch" and args.interval < 60:
+        watch.error("--interval must be at least 60 seconds")
 
     try:
         if args.command == "fetch-pilot":
@@ -61,7 +93,14 @@ def main():
         dsn = os.environ.get("DATABASE_URL")
         if not dsn:
             raise ValueError("Set DATABASE_URL to a dedicated PostgreSQL database first.")
-        refreshed = fetch_recent_snapshot(args.pages) if args.command == "refresh" else None
+        if args.command == "watch":
+            try:
+                watch_index(dsn, args.pages, args.embed, args.interval)
+            except KeyboardInterrupt:
+                return 0
+        if args.command == "refresh":
+            refresh_index(dsn, args.pages, args.embed)
+            return 0
         with psycopg.connect(dsn, autocommit=True, connect_timeout=5) as connection:
             if args.command == "init-db":
                 with connection.transaction():
@@ -70,13 +109,6 @@ def main():
                 print("Search schema and index are ready.")
             elif args.command == "load-pilot":
                 print(f"Loaded {load_snapshot(connection, args.snapshot)} issues.")
-            elif args.command == "refresh":
-                with connection.transaction():
-                    count = activate_snapshot(connection, refreshed)
-                    embedded = build_embeddings(connection) if args.embed else None
-                print(f"Activated {count} issues.")
-                if embedded is not None:
-                    print(f"Embedded {embedded} new or changed issues.")
             elif args.command == "rollback":
                 print(f"Restored {rollback_snapshot(connection)} issues.")
             elif args.command == "build-embeddings":

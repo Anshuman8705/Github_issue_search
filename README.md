@@ -12,7 +12,7 @@ npm.cmd --prefix frontend run build
 & $python -m uvicorn app.api.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open [Issue Search on localhost](http://127.0.0.1:8000) and click **Try an example**. The app searches the imported PostgreSQL snapshot. It does not send draft text to GitHub or save it in the database.
+Open [Issue Search on localhost](http://127.0.0.1:8000) and click **Try an example**. The example comes from an issue in the active PostgreSQL index. The repository name, indexed issue count, and last index update also come from the API and refresh once a minute. Search does not send draft text to GitHub or save it in the database.
 
 Choose **Compare with my draft** on a result to read the submitted draft beside the original GitHub report. Shared phrases and identifiers are highlighted in both panels. The comparison uses the same index version as the search result, and the draft stays in the browser during comparison.
 
@@ -83,6 +83,14 @@ A separate run of 20 warm localhost HTTP requests measured **279.04 ms p95** for
 
 ## Refresh and roll back
 
+To keep a native installation up to date, run the sync worker in another terminal with the same `DATABASE_URL`. It checks GitHub immediately, then every 15 minutes by default. Add `--embed` when the local semantic model is available. Each failed sync leaves the current index searchable and is retried at the next interval.
+
+```powershell
+& $python -m app.cli watch --pages 3 --interval 900
+```
+
+Use the one-shot commands below for a manual refresh or rollback. Pause the sync worker during rollback to keep the restored version active.
+
 ```powershell
 & $python -m app.cli refresh --pages 3 --embed
 & $python -m app.cli rollback
@@ -124,7 +132,7 @@ The API exposes `POST /api/v1/search`, `POST /api/v1/feedback`, `GET /api/v1/iss
 
 ## Run both services in Docker
 
-With a running Docker engine and a Compose version that supports `--wait`, start the database and build the app. Load the pilot snapshot into a fresh database or when you want to replace the indexed data with the demo.
+With a running Docker engine and a Compose version that supports `--wait`, start the database and build the app. The `sync` service fetches current issues from GitHub and keeps the index updated while Docker Compose runs.
 
 If a per-user Windows installation of Docker Desktop is missing from PowerShell's PATH, make its CLI and credential helper available in the current shell:
 
@@ -136,11 +144,12 @@ $env:Path = "$env:LOCALAPPDATA\Programs\DockerDesktop\resources\bin;$env:Path"
 docker compose --profile app up -d --wait db
 docker compose --profile app build app
 docker compose --profile app run --rm --no-deps app python -m app.cli init-db
-docker compose --profile app run --rm --no-deps app python -m app.cli load-pilot
-docker compose --profile app up -d --wait app
+docker compose --profile app up -d --wait app sync
 ```
 
-Open [the local container app](http://127.0.0.1:8000) and click **Try an example**. This image uses keyword fallback by default. Run `docker compose --profile app down` to stop the stack and keep the database volume.
+Open [the local container app](http://127.0.0.1:8000) once the first sync finishes. Set `ISSUE_SEARCH_SYNC_PAGES` or `ISSUE_SEARCH_SYNC_INTERVAL_SECONDS` before startup to change the default of three GitHub pages every 15 minutes. `GITHUB_TOKEN` is optional and is passed to the sync worker. This image uses keyword fallback by default. Run `docker compose --profile app down` to stop the stack and keep the database volume.
+
+For the offline demo, stop `sync`, run `docker compose --profile app run --rm --no-deps app python -m app.cli load-pilot`, and start only `app`.
 
 Pass `--build-arg INSTALL_SEMANTIC=true` when building an image that should include CPU inference dependencies. For that runtime, mount the checked model files, set `ISSUE_SEARCH_MODEL_DIR` to the mount, and run `build-embeddings` against the active database.
 

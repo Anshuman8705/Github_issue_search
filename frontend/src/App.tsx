@@ -11,11 +11,13 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { IssueComparison } from './IssueComparison'
 import { ExternalArrow, SearchResults } from './SearchResults'
-import { EXAMPLE, REPOSITORY, REPOSITORY_URL, SearchRequestError, searchIssues } from './search'
-import type { Comparison, Draft, SearchState } from './search'
+import { getRepository, SearchRequestError, searchIssues } from './search'
+import type { Comparison, Draft, Repository, SearchState } from './search'
 import { mono, theme } from './theme'
 
 type FieldErrors = Partial<Record<keyof Draft, string>>
+const indexDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+const issueCount = new Intl.NumberFormat()
 
 export default function App() {
   const [draft, setDraft] = useState<Draft>({ title: '', body: '' })
@@ -23,12 +25,39 @@ export default function App() {
   const [comparison, setComparison] = useState<Comparison | null>(null)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [detailsOpen, setDetailsOpen] = useState(true)
+  const [repository, setRepository] = useState<Repository | null>(null)
+  const [repoUnavailable, setRepoUnavailable] = useState(false)
+  const [repoAttempt, setRepoAttempt] = useState(0)
   const desktop = useMediaQuery(theme.breakpoints.up('md'))
   const titleRef = useRef<HTMLTextAreaElement>(null)
   const detailsRef = useRef<HTMLTextAreaElement>(null)
   const resultsRef = useRef<HTMLHeadingElement>(null)
   const inFlight = useRef(false)
   const loading = state.status === 'loading'
+  const canSearch = repository?.status === 'ready' && !loading
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let timer: number | undefined
+    async function updateRepository() {
+      try {
+        const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(12000)])
+        const data = await getRepository(signal)
+        if (controller.signal.aborted) return
+        setRepository(data)
+        setRepoUnavailable(false)
+      } catch {
+        if (!controller.signal.aborted) setRepoUnavailable(true)
+      } finally {
+        if (!controller.signal.aborted) timer = window.setTimeout(updateRepository, 60000)
+      }
+    }
+    void updateRepository()
+    return () => {
+      controller.abort()
+      window.clearTimeout(timer)
+    }
+  }, [repoAttempt])
 
   useEffect(() => {
     if (state.status === 'results' || state.status === 'error') resultsRef.current?.focus()
@@ -40,7 +69,7 @@ export default function App() {
   }
 
   async function runSearch(value: Draft) {
-    if (inFlight.current) return
+    if (inFlight.current || repository?.status !== 'ready') return
     const title = value.title.trim()
     const nextErrors: FieldErrors = {}
     const titleLength = [...title].length
@@ -59,7 +88,7 @@ export default function App() {
     setState({ status: 'loading' })
     try {
       const submitted = { title, body: value.body }
-      const results = await searchIssues(submitted, AbortSignal.timeout(12000))
+      const results = await searchIssues(repository.slug, submitted, AbortSignal.timeout(12000))
       if (results.issues.length > 0) setDetailsOpen(false)
       setState({ status: 'results', ...results, draft: submitted })
     } catch (error) {
@@ -75,8 +104,9 @@ export default function App() {
   }
 
   function tryExample() {
-    setDraft(EXAMPLE)
-    void runSearch(EXAMPLE)
+    if (!repository?.example) return
+    setDraft(repository.example)
+    void runSearch(repository.example)
   }
 
   return (
@@ -84,12 +114,12 @@ export default function App() {
       <Stack component="header" direction="row" justifyContent="space-between" alignItems="center"
         gap={2} sx={{ minHeight: 68, borderBottom: 1, borderColor: 'divider' }}>
         <Typography component="span" variant="h3">Issue Search</Typography>
-        <Link href={REPOSITORY_URL} target="_blank" rel="noreferrer"
-          aria-label="Open the VS Code repository on GitHub in a new tab"
+        {repository && <Link href={repository.url} target="_blank" rel="noreferrer"
+          aria-label={`Open ${repository.slug} on GitHub in a new tab`}
           sx={{ display: 'inline-flex', alignItems: 'center', minHeight: 44,
           fontSize: '0.875rem', fontWeight: 700, textUnderlineOffset: '3px' }}>
           Repository <ExternalArrow />
-        </Link>
+        </Link>}
       </Stack>
 
       <Box component="main" sx={{ pt: { xs: 4, md: 7 }, pb: { xs: 5, md: 8 } }}>
@@ -108,9 +138,29 @@ export default function App() {
               Search this repository
             </Typography>
             <Stack spacing={2.5}>
-              <TextField id="repository" label="Repository" value={REPOSITORY} size="small" fullWidth
-                slotProps={{ input: { readOnly: true } }}
-                sx={{ '& input': { fontFamily: mono } }} />
+              <Box>
+                <TextField id="repository" label="Repository" value={repository?.slug ?? ''}
+                  size="small" fullWidth slotProps={{ input: { readOnly: true }, inputLabel: { shrink: true } }}
+                  sx={{ '& input': { fontFamily: mono } }} />
+                <Typography variant="body2" role="status" color="text.secondary" sx={{ mt: 0.75 }}>
+                  {repository?.status === 'ready'
+                    ? `${issueCount.format(repository.issue_count)} ${repository.issue_count === 1 ? 'issue' : 'issues'} indexed`
+                    : repository ? 'Waiting for the first issue sync' : repoUnavailable
+                      ? 'Repository status is temporarily unavailable' : 'Loading repository…'}
+                  {repository?.last_sync_at && (
+                    <Box component="span" sx={{ display: 'block' }}>
+                      Index updated <time dateTime={repository.last_sync_at}>
+                        {indexDate.format(new Date(repository.last_sync_at))}
+                      </time>
+                    </Box>
+                  )}
+                  {repository && repoUnavailable && ' · Status refresh unavailable'}
+                </Typography>
+                {repoUnavailable && <Button type="button" sx={{ px: 0 }} onClick={() => {
+                  setRepoUnavailable(false)
+                  setRepoAttempt((attempt) => attempt + 1)
+                }}>Retry repository status</Button>}
+              </Box>
               <TextField id="issue-title" label="Issue title" placeholder="Summarize the issue"
                 value={draft.title} onChange={(event) => update('title', event.target.value)}
                 disabled={loading} error={Boolean(errors.title)} helperText={errors.title}
@@ -132,15 +182,15 @@ export default function App() {
                   Edit details{draft.body ? ' · Description included' : ''}
                 </Button>
               )}
-              <Button variant="contained" type="submit" fullWidth disabled={loading}
+              <Button variant="contained" type="submit" fullWidth disabled={!canSearch}
                 sx={{ minHeight: 48 }}>
                 {loading ? 'Searching…' : 'Search issues'}
               </Button>
-              <Button type="button" disabled={loading} onClick={tryExample}
+              {repository?.example && <Button type="button" disabled={!canSearch} onClick={tryExample}
                 sx={{ alignSelf: 'flex-start', px: 0, my: -1, textDecoration: 'underline',
                   textUnderlineOffset: '3px' }}>
                 Try an example
-              </Button>
+              </Button>}
             </Stack>
           </Paper>
 

@@ -1,12 +1,13 @@
-export const REPOSITORY = 'microsoft/vscode'
-export const REPOSITORY_URL = `https://github.com/${REPOSITORY}`
-
-export const EXAMPLE = {
-  title: 'Exporting chat as ZIP fails in a remote session',
-  body: 'Export fails while connected to a remote workspace.',
-}
-
 export type Draft = { title: string; body: string }
+
+export type Repository = {
+  slug: string
+  url: string
+  status: 'ready' | 'not_indexed'
+  last_sync_at: string | null
+  issue_count: number
+  example: Draft | null
+}
 
 export type Issue = {
   issue_number: number
@@ -31,11 +32,20 @@ export class SearchRequestError extends Error {
   }
 }
 
-export async function searchIssues(draft: Draft, signal: AbortSignal) {
+export async function getRepository(signal: AbortSignal) {
+  const response = await fetch('/api/v1/repos', { signal })
+  if (!response.ok) throw new Error('Repository status could not be loaded')
+  const { repos } = await response.json() as { repos?: Repository[] }
+  const repository = repos?.[0]
+  if (!repository) throw new Error('No repository configured')
+  return repository
+}
+
+export async function searchIssues(repoSlug: string, draft: Draft, signal: AbortSignal) {
   const response = await fetch('/api/v1/search', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ repo_slug: REPOSITORY, ...draft }),
+    body: JSON.stringify({ repo_slug: repoSlug, ...draft }),
     signal,
   })
   const payload = await response.json() as {

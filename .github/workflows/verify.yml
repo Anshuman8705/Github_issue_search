@@ -67,6 +67,7 @@ jobs:
           docker compose --profile app up -d --wait --wait-timeout 90 db
           docker compose --profile app run --rm --no-deps app python -m app.cli init-db
           docker compose --profile app run --rm --no-deps app python -m app.cli load-pilot
+          docker compose --profile app run --rm --no-deps sync python -m app.cli watch --help
           docker compose --profile app up -d --wait --wait-timeout 90 app
       - name: Verify the packaged frontend, search, and feedback
         run: |
@@ -87,6 +88,17 @@ jobs:
 
           with urlopen(f"{base}/health/ready", timeout=5) as response:
               ready = json.load(response)
+          with urlopen(f"{base}/api/v1/repos", timeout=5) as response:
+              assert response.headers["Cache-Control"] == "no-store"
+              repo, = json.load(response)["repos"]
+          assert repo["status"] == "ready" and repo["index_version"] == ready["index_version"]
+          assert repo["issue_count"] > 0 and repo["last_sync_at"]
+          assert repo["url"] == f"https://github.com/{repo['slug']}"
+          example = Request(f"{base}/api/v1/search",
+                            data=json.dumps({"repo_slug": repo["slug"], **repo["example"]}).encode(),
+                            headers={"Content-Type": "application/json"})
+          with urlopen(example, timeout=10) as response:
+              assert json.load(response)["results"], "The indexed example returned no results"
           draft = {"repo_slug": "microsoft/vscode",
                    "title": "Exporting chat as ZIP fails in a remote session"}
           request = Request(f"{base}/api/v1/search", data=json.dumps(draft).encode(),

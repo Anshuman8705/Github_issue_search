@@ -160,7 +160,7 @@ export function SearchResults({ state, headingRef, onRetry, onCompare }: {
       {state.status === 'idle' && (
         <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 3 }, mt: 2 }}>
           <Typography color="text.secondary">
-            Enter a draft title to see similar reports from VS Code.
+            Enter a draft title to search the indexed issues.
           </Typography>
         </Paper>
       )}

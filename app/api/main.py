@@ -135,11 +135,23 @@ def ready():
 def repositories():
     try:
         with connect() as db:
+            db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
             version, updated = index_metadata(db)
-        return {"repos": [{
+            count, title = db.execute("""
+                SELECT (SELECT count(*) FROM issues), (
+                    SELECT btrim(title) FROM issues
+                    WHERE char_length(btrim(title)) BETWEEN 3 AND 200
+                      AND numnode(websearch_to_tsquery('english', btrim(title))) > 0
+                    ORDER BY created_at DESC, issue_number DESC
+                    LIMIT 1
+                )
+            """).fetchone()
+        return JSONResponse({"repos": [{
             "slug": REPOSITORY, "status": "ready" if version else "not_indexed",
-            "index_version": version, "last_sync_at": updated,
-        }]}
+            "url": f"https://github.com/{REPOSITORY}", "index_version": version,
+            "last_sync_at": updated.isoformat() if updated else None, "issue_count": count,
+            "example": {"title": title, "body": ""} if title else None,
+        }]}, headers={"Cache-Control": "no-store"})
     except psycopg.Error:
         return error_response(503, "search_unavailable", "Search is temporarily unavailable.",
                               uuid4().hex)
@@ -188,7 +200,7 @@ def search_issues(draft: SearchDraft) -> JSONResponse:
     search_id = uuid4()
     request_id = search_id.hex
     if draft.repo_slug != REPOSITORY:
-        return error_response(404, "unsupported_repository", "Choose the VS Code repository.",
+        return error_response(404, "unsupported_repository", f"Choose the {REPOSITORY} repository.",
                               request_id)
 
     method = preferred_method()
