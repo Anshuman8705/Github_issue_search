@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "fastapi",
+  "buildCommand": "python deployment/build_vercel.py",
+  "functions": {
+    "app/index.py": {
+      "maxDuration": 300,
+      "includeFiles": "{.models/**,migrations/**,evaluation/pilot_snapshot.json,frontend/dist/**}",
+      "excludeFiles": "{frontend/node_modules/**,frontend/src/**,tests/**,docs/**,evaluation/heldout_*}"
+    }
+  },
+  "crons": [
+    { "path": "/api/internal/refresh", "schedule": "0 3 * * *" }
+  ]
+}

@@ -3,6 +3,7 @@
 import logging
 import os
 from hashlib import sha256
+from ipaddress import ip_address
 from pathlib import Path
 from time import perf_counter
 from typing import Annotated, Literal
@@ -116,6 +117,15 @@ def search_schema_ready(db):
 def preferred_method():
     mode = os.environ.get("ISSUE_SEARCH_METHOD", "hybrid")
     return mode if mode in METHODS else "keyword"
+
+
+def client_address(request):
+    if os.environ.get("VERCEL") == "1":
+        try:
+            return str(ip_address(request.headers.get("x-vercel-forwarded-for", "")))
+        except ValueError:
+            pass
+    return request.client.host if request.client else "unknown"
 
 
 def search_retry_after(client):
@@ -267,7 +277,7 @@ def search_issues(draft: SearchDraft, request: Request) -> JSONResponse:
     method = preferred_method()
     fallback = False
     try:
-        retry_after = search_retry_after(request.client.host if request.client else "unknown")
+        retry_after = search_retry_after(client_address(request))
         if retry_after is not None:
             response = error_response(429, "search_rate_limited", "Too many searches. Try again shortly.",
                                       request_id)

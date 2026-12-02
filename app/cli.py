@@ -25,6 +25,14 @@ SNAPSHOT = ROOT / "evaluation" / "pilot_snapshot.json"
 MIGRATIONS = ROOT / "migrations"
 REFRESH_LOCK = 43861960
 SYNC_ERRORS = (psycopg.Error, ValueError, OSError, KeyError, TypeError, ModelUnavailable)
+SCHEMA_LOCK = 43861961
+
+
+def initialize_schema(connection):
+    with connection.transaction():
+        connection.execute("SELECT pg_advisory_xact_lock(%s)", (SCHEMA_LOCK,))
+        for migration in sorted(MIGRATIONS.glob("*.sql")):
+            connection.execute(migration.read_text(encoding="utf-8"))
 
 
 def refresh_index(dsn, pages, embed):
@@ -126,9 +134,7 @@ def main():
             return 0
         with psycopg.connect(dsn, autocommit=True, connect_timeout=5) as connection:
             if args.command == "init-db":
-                with connection.transaction():
-                    for migration in sorted(MIGRATIONS.glob("*.sql")):
-                        connection.execute(migration.read_text(encoding="utf-8"))
+                initialize_schema(connection)
                 print("Search schema and index are ready.")
             elif args.command == "load-pilot":
                 print(f"Loaded {load_snapshot(connection, args.snapshot)} issues.")

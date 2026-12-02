@@ -202,3 +202,9 @@ Load the offline pilot using the Compose commands above to reproduce these examp
 Use an HTTPS container host with managed PostgreSQL and two processes built from the repository's Dockerfile. Run `python -m app.cli init-db` as a one-off release command. For semantic search, build the image with `INSTALL_SEMANTIC=true`, hydrate the pinned MiniLM files with `python -m app.cli fetch-model`, and make them available to both containers through `ISSUE_SEARCH_MODEL_DIR`.
 
 Start the Dockerfile's default web process on port 8000. Run `python -m app.cli watch --embed` as a separate worker, or schedule `python -m app.cli refresh --embed` as a periodic job. Both processes need the same `DATABASE_URL`. Give `GITHUB_TOKEN` only to the worker. Seed the pilot with `python -m app.cli load-pilot` during an offline setup, or wait for the first live sync. Confirm `/health/ready` returns `200`, then check `/health/sync` for a successful recent refresh before sharing the URL.
+
+### Vercel deployment
+
+Import the repository root as a FastAPI project. The Vercel build compiles the React app and bundles the checksum-verified MiniLM model. Connect a dedicated PostgreSQL database to the production environment with `DATABASE_URL` and `DATABASE_URL_UNPOOLED`. The refresh uses the direct connection for its PostgreSQL advisory lock.
+
+Set a randomly generated `CRON_SECRET` in Vercel's production environment before deployment. The configured daily job calls `/api/internal/refresh`, which checks this secret, initializes a fresh database, and refreshes the issue index and embeddings. To initialize a new deployment immediately, send a single `GET` to that route with the same secret in an `Authorization: Bearer` header. Keep the secret in your environment or secret manager. Verify readiness and sync status using the health endpoints above.
