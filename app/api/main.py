@@ -8,7 +8,7 @@ from typing import Annotated, Literal
 from uuid import uuid4
 
 import psycopg
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Path as PathParameter, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -49,6 +49,12 @@ class SearchResponse(BaseModel):
     results: list[IssueResult]
 
 
+class IssueDetails(BaseModel):
+    issue_number: int
+    title: str
+    body: str
+
+
 def error_response(status: int, code: str, message: str, request_id: str) -> JSONResponse:
     return JSONResponse(
         status_code=status,
@@ -58,7 +64,10 @@ def error_response(status: int, code: str, message: str, request_id: str) -> JSO
 
 
 @app.exception_handler(RequestValidationError)
-async def invalid_request(_request: Request, _error: RequestValidationError) -> JSONResponse:
+async def invalid_request(request: Request, _error: RequestValidationError) -> JSONResponse:
+    if request.method == "GET":
+        return error_response(422, "invalid_issue", "The issue number or index version is invalid.",
+                              uuid4().hex)
     return error_response(
         422, "invalid_draft",
         "Enter a title of 3 to 200 characters and a description of up to 8,000 characters.",
@@ -123,6 +132,43 @@ def repositories():
     except psycopg.Error:
         return error_response(503, "search_unavailable", "Search is temporarily unavailable.",
                               uuid4().hex)
+
+
+@app.get("/api/v1/issues/{issue_number}", response_model=IssueDetails)
+def issue_details(
+    issue_number: Annotated[int, PathParameter(ge=1, le=2147483647)],
+    index_version: Annotated[str, Query(pattern=r"^(legacy|[a-f0-9]{64})$")],
+) -> JSONResponse:
+    request_id = uuid4().hex
+    try:
+        with connect() as db:
+            db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+            active, _ = index_metadata(db)
+            if active == index_version:
+                row = db.execute("SELECT title, body FROM issues WHERE issue_number = %s",
+                                 (issue_number,)).fetchone()
+            else:
+                snapshot = db.execute("""
+                    SELECT issue.title, issue.body
+                    FROM issue_snapshots AS snapshot
+                    LEFT JOIN LATERAL jsonb_to_recordset(snapshot.data->'issues')
+                        AS issue(issue_number integer, title text, body text)
+                        ON issue.issue_number = %s
+                    WHERE snapshot.version = %s
+                """, (issue_number, index_version)).fetchone()
+                if snapshot is None:
+                    return error_response(409, "index_changed",
+                                          "Run your search again to compare this issue.", request_id)
+                row = snapshot if snapshot[0] is not None else None
+            if row is None:
+                return error_response(404, "issue_not_found",
+                                      "This issue is unavailable in the selected index.", request_id)
+            details = IssueDetails(issue_number=issue_number, title=row[0], body=row[1])
+            return JSONResponse(details.model_dump(), headers={"Cache-Control": "no-store"})
+    except psycopg.Error as error:
+        logger.warning("Issue details unavailable request_id=%s sqlstate=%s", request_id, error.sqlstate)
+        return error_response(503, "issue_unavailable",
+                              "The original report could not be loaded. Try again.", request_id)
 
 
 @app.post("/api/v1/search", response_model=SearchResponse)

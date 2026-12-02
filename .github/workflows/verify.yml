@@ -96,6 +96,11 @@ jobs:
           assert result["method"] == "keyword" and result["fallback"] is True
           assert len(result["results"]) == 3
           assert 299889 in {row["issue_number"] for row in result["results"]}
+          with urlopen(f"{base}/api/v1/issues/299889?index_version={result['index_version']}",
+                       timeout=5) as response:
+              original = json.load(response)
+          assert original["issue_number"] == 299889 and original["body"].strip()
+          assert "Export Chat as Zip" in original["title"]
           PY
       - name: Print container logs on failure
         if: failure()

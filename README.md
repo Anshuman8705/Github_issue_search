@@ -14,6 +14,8 @@ npm.cmd --prefix frontend run build
 
 Open [Issue Search on localhost](http://127.0.0.1:8000) and click **Try an example**. The app searches the imported PostgreSQL snapshot. It does not send draft text to GitHub or save it in the database.
 
+Choose **Compare with my draft** on a result to read the submitted draft beside the original GitHub report. Shared phrases and identifiers are highlighted in both panels. The comparison uses the same index version as the search result, and the draft stays in the browser during comparison.
+
 For frontend development, start FastAPI as above. In a second window, run `npm.cmd --prefix frontend run dev` and open the address Vite prints. Vite proxies the search endpoint to FastAPI on port 8000.
 
 ## Run the pilot
@@ -114,7 +116,7 @@ flowchart LR
     R --> B
 ```
 
-The API exposes `POST /api/v1/search`, `GET /api/v1/repos`, and `GET /health/live` and `/health/ready`. Readiness reports the active index and whether semantic search is available.
+The API exposes `POST /api/v1/search`, `GET /api/v1/issues/{issue_number}?index_version=…`, `GET /api/v1/repos`, and `GET /health/live` and `/health/ready`. Readiness reports the active index and whether semantic search is available.
 
 ## Run both services in Docker
 

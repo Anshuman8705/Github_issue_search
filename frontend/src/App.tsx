@@ -9,9 +9,10 @@ import Typography from '@mui/material/Typography'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { IssueComparison } from './IssueComparison'
 import { ExternalArrow, SearchResults } from './SearchResults'
 import { EXAMPLE, REPOSITORY, REPOSITORY_URL, SearchRequestError, searchIssues } from './search'
-import type { Draft, SearchState } from './search'
+import type { Comparison, Draft, SearchState } from './search'
 import { mono, theme } from './theme'
 
 type FieldErrors = Partial<Record<keyof Draft, string>>
@@ -19,6 +20,7 @@ type FieldErrors = Partial<Record<keyof Draft, string>>
 export default function App() {
   const [draft, setDraft] = useState<Draft>({ title: '', body: '' })
   const [state, setState] = useState<SearchState>({ status: 'idle' })
+  const [comparison, setComparison] = useState<Comparison | null>(null)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [detailsOpen, setDetailsOpen] = useState(true)
   const desktop = useMediaQuery(theme.breakpoints.up('md'))
@@ -56,9 +58,10 @@ export default function App() {
     inFlight.current = true
     setState({ status: 'loading' })
     try {
-      const { issues, fallback } = await searchIssues({ title, body: value.body }, AbortSignal.timeout(12000))
-      if (issues.length > 0) setDetailsOpen(false)
-      setState({ status: 'results', issues, fallback })
+      const submitted = { title, body: value.body }
+      const results = await searchIssues(submitted, AbortSignal.timeout(12000))
+      if (results.issues.length > 0) setDetailsOpen(false)
+      setState({ status: 'results', ...results, draft: submitted })
     } catch (error) {
       setState({ status: 'error', indexing: error instanceof SearchRequestError && error.indexing })
     } finally {
@@ -141,9 +144,11 @@ export default function App() {
             </Stack>
           </Paper>
 
-          <SearchResults state={state} headingRef={resultsRef} onRetry={() => void runSearch(draft)} />
+          <SearchResults state={state} headingRef={resultsRef} onRetry={() => void runSearch(draft)}
+            onCompare={setComparison} />
         </Box>
       </Box>
+      {comparison && <IssueComparison selection={comparison} onClose={() => setComparison(null)} />}
     </Container>
   )
 }

@@ -9,7 +9,7 @@ import Stack from '@mui/material/Stack'
 import SvgIcon from '@mui/material/SvgIcon'
 import Typography from '@mui/material/Typography'
 import type { Ref } from 'react'
-import type { Issue, SearchState } from './search'
+import type { Comparison, Issue, SearchState } from './search'
 import { mono, palette } from './theme'
 
 export function ExternalArrow() {
@@ -21,7 +21,7 @@ export function ExternalArrow() {
   )
 }
 
-function IssueRow({ issue }: { issue: Issue }) {
+function IssueRow({ issue, onCompare }: { issue: Issue; onCompare: () => void }) {
   const open = issue.state === 'open'
   return (
     <Box component="li" sx={{ listStyle: 'none', p: { xs: 2, sm: 2.5 }, minWidth: 0,
@@ -43,22 +43,29 @@ function IssueRow({ issue }: { issue: Issue }) {
           </Typography>
         </Box>
       )}
-      <Link href={issue.url} target="_blank" rel="noreferrer"
-        sx={{ display: 'inline-flex', alignItems: 'center', minHeight: 44,
-        fontSize: '0.875rem', fontWeight: 700, textUnderlineOffset: '3px' }}
-        aria-label={`View issue #${issue.issue_number} on GitHub in a new tab`}>
-        View on GitHub <ExternalArrow />
-      </Link>
+      <Stack direction="row" alignItems="center" flexWrap="wrap" columnGap={2}>
+        <Button onClick={onCompare} aria-label={'Compare with my draft: issue #' + issue.issue_number}
+          sx={{ px: 0 }}>
+          Compare with my draft
+        </Button>
+        <Link href={issue.url} target="_blank" rel="noreferrer"
+          sx={{ display: 'inline-flex', alignItems: 'center', minHeight: 44,
+            fontSize: '0.875rem', fontWeight: 700, textUnderlineOffset: '3px' }}
+          aria-label={'View issue #' + issue.issue_number + ' on GitHub in a new tab'}>
+          View on GitHub <ExternalArrow />
+        </Link>
+      </Stack>
     </Box>
   )
 }
 
 const resultCount = (count: number) => `${count} related ${count === 1 ? 'issue' : 'issues'}`
 
-export function SearchResults({ state, headingRef, onRetry }: {
+export function SearchResults({ state, headingRef, onRetry, onCompare }: {
   state: SearchState
   headingRef: Ref<HTMLHeadingElement>
   onRetry: () => void
+  onCompare: (selection: Comparison) => void
 }) {
   const hasResults = state.status === 'results' && state.issues.length > 0
   let label = 'Related issues'
@@ -114,10 +121,11 @@ export function SearchResults({ state, headingRef, onRetry }: {
         <>
           <Typography color="text.secondary" variant="body2" sx={{ mb: 2 }}>Ordered by relevance.</Typography>
           <Paper variant="outlined" component="ol" sx={{ m: 0, p: 0 }}>
-            {state.issues.map((issue) => <IssueRow key={issue.issue_number} issue={issue} />)}
+            {state.issues.map((issue) => <IssueRow key={issue.issue_number} issue={issue}
+              onCompare={() => onCompare({ issue, draft: state.draft, indexVersion: state.indexVersion })} />)}
           </Paper>
           <Typography color="text.secondary" variant="body2" sx={{ mt: 2.5 }}>
-            Open the original report to check whether it describes the same bug.
+            Compare the reports to check whether they describe the same bug.
           </Typography>
         </>
       ) : (
