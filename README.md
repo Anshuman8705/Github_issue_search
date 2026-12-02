@@ -16,6 +16,10 @@ Open [Issue Search on localhost](http://127.0.0.1:8000) and click **Try an examp
 
 Choose **Compare with my draft** on a result to read the submitted draft beside the original GitHub report. Shared phrases and identifiers are highlighted in both panels. The comparison uses the same index version as the search result, and the draft stays in the browser during comparison.
 
+Choose **Duplicate** or **Not a duplicate** on each result. You can change your choice while viewing that search. PostgreSQL stores one choice per search and result, linked to the index, ranking version, and method used. Feedback records contain no draft text.
+
+For an existing installation, run `python -m app.cli init-db` against its database before starting the updated app. In Docker, use the `init-db` command from the Compose instructions below with the newly built image. The migration preserves the current issue index.
+
 For frontend development, start FastAPI as above. In a second window, run `npm.cmd --prefix frontend run dev` and open the address Vite prints. Vite proxies the search endpoint to FastAPI on port 8000.
 
 ## Run the pilot
@@ -116,7 +120,7 @@ flowchart LR
     R --> B
 ```
 
-The API exposes `POST /api/v1/search`, `GET /api/v1/issues/{issue_number}?index_version=…`, `GET /api/v1/repos`, and `GET /health/live` and `/health/ready`. Readiness reports the active index and whether semantic search is available.
+The API exposes `POST /api/v1/search`, `POST /api/v1/feedback`, `GET /api/v1/issues/{issue_number}?index_version=…`, `GET /api/v1/repos`, and `GET /health/live` and `/health/ready`. Readiness reports the active index and whether semantic search is available.
 
 ## Run both services in Docker
 
@@ -140,4 +144,4 @@ Open [the local container app](http://127.0.0.1:8000) and click **Try an example
 
 Pass `--build-arg INSTALL_SEMANTIC=true` when building an image that should include CPU inference dependencies. For that runtime, mount the checked model files, set `ISSUE_SEARCH_MODEL_DIR` to the mount, and run `build-embeddings` against the active database.
 
-The **Verify** workflow builds the frontend, tests PostgreSQL and pgvector, and starts a fresh Compose stack to check frontend assets, readiness, and a real search from the pilot snapshot. It runs on pushes and pull requests, and can be started manually from the Actions tab.
+The **Verify** workflow builds the frontend, tests PostgreSQL and pgvector, and starts a fresh Compose stack to check frontend assets, readiness, search, comparison, and feedback. It runs on pushes and pull requests, and can be started manually from the Actions tab.

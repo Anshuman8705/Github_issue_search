@@ -5,14 +5,14 @@ import os
 from pathlib import Path
 from time import perf_counter
 from typing import Annotated, Literal
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import psycopg
 from fastapi import FastAPI, Path as PathParameter, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StringConstraints
 
 from app.ingest.pilot import REPOSITORY
 from app.search.model import ModelUnavailable, get_encoder, model_directory
@@ -55,6 +55,14 @@ class IssueDetails(BaseModel):
     body: str
 
 
+class SearchFeedback(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    request_id: UUID
+    issue_number: Annotated[int, Field(strict=True, ge=1, le=2147483647)]
+    duplicate: StrictBool
+
+
 def error_response(status: int, code: str, message: str, request_id: str) -> JSONResponse:
     return JSONResponse(
         status_code=status,
@@ -65,6 +73,9 @@ def error_response(status: int, code: str, message: str, request_id: str) -> JSO
 
 @app.exception_handler(RequestValidationError)
 async def invalid_request(request: Request, _error: RequestValidationError) -> JSONResponse:
+    if request.url.path.rstrip("/") == "/api/v1/feedback":
+        return error_response(422, "invalid_feedback", "Select a valid result and feedback choice.",
+                              uuid4().hex)
     if request.method == "GET":
         return error_response(422, "invalid_issue", "The issue number or index version is invalid.",
                               uuid4().hex)
@@ -174,7 +185,8 @@ def issue_details(
 @app.post("/api/v1/search", response_model=SearchResponse)
 def search_issues(draft: SearchDraft) -> JSONResponse:
     started = perf_counter()
-    request_id = uuid4().hex
+    search_id = uuid4()
+    request_id = search_id.hex
     if draft.repo_slug != REPOSITORY:
         return error_response(404, "unsupported_repository", "Choose the VS Code repository.",
                               request_id)
@@ -183,7 +195,7 @@ def search_issues(draft: SearchDraft) -> JSONResponse:
     fallback = False
     try:
         with connect() as db:
-            db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+            db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
             version, _ = index_metadata(db)
             if version is None:
                 return error_response(503, "index_not_ready", "No issue index is ready yet.", request_id)
@@ -197,6 +209,13 @@ def search_issues(draft: SearchDraft) -> JSONResponse:
                 request_id=request_id, index_version=version, ranking_version=RANKING_VERSION,
                 method=method, fallback=fallback, results=matches,
             )
+            if response.results:
+                db.execute("""
+                    INSERT INTO search_requests
+                        (request_id, index_version, ranking_version, method, result_numbers)
+                    VALUES (%s, %s, %s, %s, %s)
+                """, (search_id, version, RANKING_VERSION, method,
+                      [issue.issue_number for issue in response.results]))
             logger.info("Search request_id=%s method=%s index=%s results=%d duration_ms=%.1f",
                         request_id, method, version[:12], len(matches),
                         (perf_counter() - started) * 1000)
@@ -209,6 +228,34 @@ def search_issues(draft: SearchDraft) -> JSONResponse:
         503, "search_unavailable", "Search is temporarily unavailable. Try again in a moment.",
         request_id,
     )
+
+
+@app.post("/api/v1/feedback", status_code=200)
+def record_feedback(feedback: SearchFeedback) -> JSONResponse:
+    request_id = feedback.request_id.hex
+    try:
+        with connect() as db:
+            saved = db.execute("""
+                INSERT INTO search_feedback (request_id, issue_number, duplicate)
+                SELECT request_id, %s, %s
+                FROM search_requests
+                WHERE request_id = %s AND %s = ANY(result_numbers)
+                ON CONFLICT (request_id, issue_number) DO UPDATE
+                SET duplicate = EXCLUDED.duplicate, updated_at = CASE
+                    WHEN search_feedback.duplicate = EXCLUDED.duplicate THEN search_feedback.updated_at
+                    ELSE now()
+                END
+                RETURNING duplicate
+            """, (feedback.issue_number, feedback.duplicate, feedback.request_id,
+                  feedback.issue_number)).fetchone()
+        if saved is None:
+            return error_response(404, "unknown_search_result",
+                                  "Run a new search to rate this result.", request_id)
+        return JSONResponse({"duplicate": saved[0]}, headers={"Cache-Control": "no-store"})
+    except psycopg.Error as error:
+        logger.warning("Feedback unavailable request_id=%s sqlstate=%s", request_id, error.sqlstate)
+        return error_response(503, "feedback_unavailable",
+                              "Your feedback could not be saved. Try again.", request_id)
 
 
 if (frontend / "index.html").is_file():

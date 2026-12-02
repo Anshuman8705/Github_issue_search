@@ -8,7 +8,9 @@ import Skeleton from '@mui/material/Skeleton'
 import Stack from '@mui/material/Stack'
 import SvgIcon from '@mui/material/SvgIcon'
 import Typography from '@mui/material/Typography'
+import { useRef, useState } from 'react'
 import type { Ref } from 'react'
+import { saveFeedback } from './search'
 import type { Comparison, Issue, SearchState } from './search'
 import { mono, palette } from './theme'
 
@@ -21,7 +23,61 @@ export function ExternalArrow() {
   )
 }
 
-function IssueRow({ issue, onCompare }: { issue: Issue; onCompare: () => void }) {
+const verdicts = [
+  { label: 'Duplicate', duplicate: true },
+  { label: 'Not a duplicate', duplicate: false },
+] as const
+
+function IssueFeedback({ requestId, issueNumber }: { requestId: string; issueNumber: number }) {
+  const [selection, setSelection] = useState<boolean | null>(null)
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error' | 'expired'>('idle')
+  const saving = useRef(false)
+  const disabled = status === 'saving' || status === 'expired'
+
+  async function mark(duplicate: boolean) {
+    if (saving.current || status === 'expired' || (selection === duplicate && status === 'saved')) return
+    saving.current = true
+    setStatus('saving')
+    try {
+      const result = await saveFeedback(requestId, issueNumber, duplicate)
+      if (result === 'saved') setSelection(duplicate)
+      setStatus(result)
+    } catch {
+      setStatus('error')
+    } finally {
+      saving.current = false
+    }
+  }
+
+  const message = {
+    idle: '', saving: 'Saving feedback…', saved: 'Feedback saved',
+    error: 'Couldn’t save feedback. Select a choice to retry.',
+    expired: 'Run a new search to rate this result.',
+  }[status]
+
+  return (
+    <Box sx={{ mt: 0.5, pt: 1.25, borderTop: 1, borderColor: 'divider' }}>
+      <Typography variant="body2" sx={{ fontWeight: 700, mb: 0.75 }}>Same issue as your draft?</Typography>
+      <Stack role="group" aria-label={'Duplicate feedback for issue #' + issueNumber}
+        direction="row" alignItems="center" flexWrap="wrap" gap={1}>
+        {verdicts.map(({ label, duplicate }) => (
+          <Button key={label} type="button" size="small" onClick={() => void mark(duplicate)}
+            aria-pressed={selection === duplicate} aria-disabled={disabled}
+            variant={selection === duplicate ? 'contained' : 'outlined'}
+            sx={{ px: 1.25, '&[aria-disabled="true"]': { opacity: 0.75, cursor: 'default' } }}>
+            {label}
+          </Button>
+        ))}
+        <Typography variant="body2" role="status" aria-atomic="true"
+          color={status === 'error' || status === 'expired' ? 'error' : 'text.secondary'}>
+          {message}
+        </Typography>
+      </Stack>
+    </Box>
+  )
+}
+
+function IssueRow({ issue, requestId, onCompare }: { issue: Issue; requestId: string; onCompare: () => void }) {
   const open = issue.state === 'open'
   return (
     <Box component="li" sx={{ listStyle: 'none', p: { xs: 2, sm: 2.5 }, minWidth: 0,
@@ -55,6 +111,7 @@ function IssueRow({ issue, onCompare }: { issue: Issue; onCompare: () => void })
           View on GitHub <ExternalArrow />
         </Link>
       </Stack>
+      <IssueFeedback requestId={requestId} issueNumber={issue.issue_number} />
     </Box>
   )
 }
@@ -121,7 +178,8 @@ export function SearchResults({ state, headingRef, onRetry, onCompare }: {
         <>
           <Typography color="text.secondary" variant="body2" sx={{ mb: 2 }}>Ordered by relevance.</Typography>
           <Paper variant="outlined" component="ol" sx={{ m: 0, p: 0 }}>
-            {state.issues.map((issue) => <IssueRow key={issue.issue_number} issue={issue}
+            {state.issues.map((issue) => <IssueRow key={`${state.requestId}/${issue.issue_number}`}
+              issue={issue} requestId={state.requestId}
               onCompare={() => onCompare({ issue, draft: state.draft, indexVersion: state.indexVersion })} />)}
           </Paper>
           <Typography color="text.secondary" variant="body2" sx={{ mt: 2.5 }}>

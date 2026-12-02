@@ -68,11 +68,12 @@ jobs:
           docker compose --profile app run --rm --no-deps app python -m app.cli init-db
           docker compose --profile app run --rm --no-deps app python -m app.cli load-pilot
           docker compose --profile app up -d --wait --wait-timeout 90 app
-      - name: Verify the packaged frontend and search
+      - name: Verify the packaged frontend, search, and feedback
         run: |
           python3 - <<'PY'
           import json
           import re
+          from urllib.error import HTTPError
           from urllib.request import Request, urlopen
 
           base = "http://127.0.0.1:8000"
@@ -101,6 +102,25 @@ jobs:
               original = json.load(response)
           assert original["issue_number"] == 299889 and original["body"].strip()
           assert "Export Chat as Zip" in original["title"]
+
+          def leave_feedback(duplicate, issue_number=299889):
+              vote = {"request_id": result["request_id"], "issue_number": issue_number,
+                      "duplicate": duplicate}
+              request = Request(f"{base}/api/v1/feedback", data=json.dumps(vote).encode(),
+                                headers={"Content-Type": "application/json"})
+              with urlopen(request, timeout=5) as response:
+                  assert response.headers["Cache-Control"] == "no-store"
+                  return json.load(response)
+
+          assert leave_feedback(True) == {"duplicate": True}
+          assert leave_feedback(False) == {"duplicate": False}
+          assert leave_feedback(False) == {"duplicate": False}
+          try:
+              leave_feedback(True, issue_number=2147483647)
+          except HTTPError as error:
+              assert error.code == 404
+          else:
+              raise AssertionError("Feedback was accepted for an issue outside the results")
           PY
       - name: Print container logs on failure
         if: failure()

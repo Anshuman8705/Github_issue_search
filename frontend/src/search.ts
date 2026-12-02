@@ -20,7 +20,7 @@ export type SearchState =
   | { status: 'idle' }
   | { status: 'loading' }
   | { status: 'error'; indexing: boolean }
-  | { status: 'results'; issues: Issue[]; fallback: boolean; draft: Draft; indexVersion: string }
+  | { status: 'results'; issues: Issue[]; fallback: boolean; draft: Draft; indexVersion: string; requestId: string }
 
 export type IssueDetails = Pick<Issue, 'issue_number' | 'title'> & { body: string }
 export type Comparison = { issue: Issue; draft: Draft; indexVersion: string }
@@ -41,16 +41,19 @@ export async function searchIssues(draft: Draft, signal: AbortSignal) {
   const payload = await response.json() as {
     results?: Issue[]
     index_version?: string
+    request_id?: string
     fallback?: boolean
     error?: { code?: string }
   }
   if (!response.ok) throw new SearchRequestError(payload.error?.code === 'index_not_ready')
 
-  if (!Array.isArray(payload.results) || typeof payload.index_version !== 'string') {
+  if (!Array.isArray(payload.results) || typeof payload.index_version !== 'string' ||
+      typeof payload.request_id !== 'string') {
     throw new Error('Unexpected search response')
   }
   return {
     issues: payload.results, fallback: payload.fallback === true, indexVersion: payload.index_version,
+    requestId: payload.request_id,
   }
 }
 
@@ -69,4 +72,18 @@ export async function getIssueDetails(number: number, indexVersion: string, sign
     throw new Error('Unexpected issue response')
   }
   return payload
+}
+
+export async function saveFeedback(requestId: string, issueNumber: number, duplicate: boolean) {
+  const response = await fetch('/api/v1/feedback', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ request_id: requestId, issue_number: issueNumber, duplicate }),
+    signal: AbortSignal.timeout(12000),
+  })
+  if (response.status === 404) return 'expired'
+  if (!response.ok) throw new Error('Feedback request failed')
+  const payload = await response.json() as { duplicate?: boolean }
+  if (payload.duplicate !== duplicate) throw new Error('Unexpected feedback response')
+  return 'saved'
 }
