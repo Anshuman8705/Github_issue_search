@@ -7,6 +7,7 @@ import os
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from http.client import IncompleteRead
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.parse import urlencode
@@ -18,6 +19,14 @@ from psycopg.types.json import Jsonb
 REPOSITORY = "microsoft/vscode"
 API = "https://api.github.com"
 SAMPLE_SIZE = 12
+REFRESH_WINDOW_PAGE = 100
+GITHUB_BATCH_SIZE = 25
+
+
+class GitHubRateLimited(ValueError):
+    def __init__(self, retry_after):
+        super().__init__(f"GitHub's rate limit was reached. Retry in {retry_after} seconds or later.")
+        self.retry_after = retry_after
 
 
 def read_pairs(path):
@@ -47,15 +56,20 @@ def github_json(path, **parameters):
             with urlopen(request, timeout=30) as response:
                 return json.load(response)
         except HTTPError as error:
-            transient = error.code in (429, 500, 502, 503, 504)
+            transient = error.code in (500, 502, 503, 504)
             delay = error.headers.get("Retry-After")
-            if error.code == 403 and (delay or error.headers.get("X-RateLimit-Remaining") == "0"):
-                raise ValueError("GitHub's request limit was reached. Try again after it resets.") from error
+            exhausted = error.headers.get("X-RateLimit-Remaining") == "0"
+            if error.code == 429 or (error.code == 403 and (delay or exhausted)):
+                reset = error.headers.get("X-RateLimit-Reset", "")
+                server_delay = int(delay) if delay and delay.isdecimal() else 0
+                reset_delay = int(reset) + 1 - int(time.time()) if exhausted and reset.isdecimal() else 0
+                raise GitHubRateLimited(max(60, server_delay, reset_delay)) from error
             if not transient or attempt == 2 or (delay and (not delay.isdigit() or int(delay) > 15)):
                 raise
-        except URLError:
+        except (URLError, TimeoutError, ConnectionError, IncompleteRead, json.JSONDecodeError,
+                UnicodeDecodeError) as error:
             if attempt == 2:
-                raise
+                raise OSError("A complete GitHub response could not be read after three attempts.") from error
             delay = None
         time.sleep(int(delay) if delay else 2 ** attempt)
 
@@ -129,17 +143,18 @@ def load_snapshot(connection, path):
 
 
 def fetch_recent_snapshot(max_pages):
-    """Fetch the latest issue pages as a bounded, replaceable search snapshot."""
+    """Fetch the latest records in small batches without changing the configured window."""
     issues = {}
-    for page in range(1, max_pages + 1):
+    batches = max_pages * (REFRESH_WINDOW_PAGE // GITHUB_BATCH_SIZE)
+    for page in range(1, batches + 1):
         batch = github_json(
             f"/repos/{REPOSITORY}/issues", state="all", sort="created",
-            direction="desc", per_page=100, page=page,
+            direction="desc", per_page=GITHUB_BATCH_SIZE, page=page,
         )
         for data in batch:
             if "pull_request" not in data:
                 issues.setdefault(data["number"], issue_record(data))
-        if len(batch) < 100:
+        if len(batch) < GITHUB_BATCH_SIZE:
             break
     return {
         "repository": REPOSITORY,

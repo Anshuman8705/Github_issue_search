@@ -9,7 +9,10 @@ from time import sleep
 
 import psycopg
 
-from app.ingest.pilot import activate_snapshot, fetch_recent_snapshot, fetch_snapshot, load_snapshot, rollback_snapshot
+from app.ingest.pilot import (
+    GitHubRateLimited, activate_snapshot, fetch_recent_snapshot, fetch_snapshot, load_snapshot,
+    rollback_snapshot,
+)
 from app.search.keyword import search
 from app.search.model import ModelUnavailable, fetch_model, model_directory
 from app.search.retrieval import METHODS, build_embeddings, retrieve
@@ -39,12 +42,16 @@ def refresh_index(dsn, pages, embed):
 
 def watch_index(dsn, pages, embed, interval):
     while True:
+        delay = interval
         try:
             refresh_index(dsn, pages, embed)
+        except GitHubRateLimited as error:
+            delay = max(delay, error.retry_after)
+            print(f"GitHub rate limit reached. Retrying in {delay} seconds.", file=sys.stderr, flush=True)
         except (psycopg.Error, ValueError, OSError, KeyError, TypeError, ModelUnavailable) as error:
             print(f"Index refresh failed ({type(error).__name__}). Retrying in {interval} seconds.",
                   file=sys.stderr, flush=True)
-        sleep(interval)
+        sleep(delay)
 
 
 def main():
@@ -58,7 +65,8 @@ def main():
     refresh = commands.add_parser("refresh", help="Replace the active index with recent GitHub issues.")
     watch = commands.add_parser("watch", help="Refresh the GitHub issue index on a schedule.")
     for command in (refresh, watch):
-        command.add_argument("--pages", type=int, choices=range(1, 21), default=3, metavar="1–20")
+        command.add_argument("--pages", type=int, choices=range(1, 21), default=3, metavar="1–20",
+                             help="Size of the refresh window in units of 100 GitHub records.")
         command.add_argument("--embed", action="store_true", help="Build vectors before activating the refresh.")
     watch.add_argument("--interval", type=int, default=900, metavar="SECONDS",
                        help="Seconds between refresh attempts (minimum 60, default 900).")

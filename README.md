@@ -99,7 +99,7 @@ Use the one-shot commands below for a manual refresh or rollback. Pause the sync
 & $python -m app.cli build-embeddings
 ```
 
-`refresh` fetches open and closed records from the newest GitHub pages and skips pull requests. The page count defines the active window, so issues outside it leave the index. The database keeps the prior snapshot until the next distinct activation. With `--embed`, the issue update and any new vectors commit together. A repeated import reuses embeddings for unchanged text, and a failed import preserves the previous searchable state. After rollback or a refresh without `--embed`, build any missing vectors to restore hybrid coverage.
+`refresh` fetches open and closed records from the newest GitHub pages and skips pull requests. Each `--pages` unit covers up to 100 GitHub records, fetched in batches of 25. The active window stays bounded, so issues outside it leave the index. Truncated responses are retried before activating a snapshot, and the sync worker waits for GitHub's rate-limit window when required. With `--embed`, issue changes and new vectors commit together. The previous snapshot is kept until the next distinct activation. After rollback or a refresh without `--embed`, build any missing vectors to restore hybrid coverage.
 
 To fetch a separate sample using the same five pairs:
 
@@ -108,7 +108,7 @@ To fetch a separate sample using the same five pairs:
 & $python -m app.cli load-pilot --snapshot evaluation/pilot_refreshed.json
 ```
 
-GitHub may rate-limit anonymous requests. On a rate-limit error, wait before retrying or set an optional `GITHUB_TOKEN` for the fetch command.
+GitHub may rate-limit anonymous requests. A wider window or shorter sync interval can exhaust the anonymous quota. Set `GITHUB_TOKEN` for the sync worker when using those settings.
 
 ## How it works
 
@@ -147,7 +147,7 @@ docker compose --profile app build app
 docker compose --profile app up -d --wait app sync
 ```
 
-Open [the local container app](http://127.0.0.1:8000) once the first sync finishes. Set `ISSUE_SEARCH_SYNC_PAGES` or `ISSUE_SEARCH_SYNC_INTERVAL_SECONDS` before startup to change the default of three GitHub pages every 15 minutes. `GITHUB_TOKEN` is optional and is passed to the sync worker. This image uses keyword fallback by default. Run `docker compose --profile app down` to stop the stack and keep the database volume.
+Open [the local container app](http://127.0.0.1:8000) once the first sync finishes. Set `ISSUE_SEARCH_SYNC_PAGES` or `ISSUE_SEARCH_SYNC_INTERVAL_SECONDS` before startup to change the default window of 300 GitHub records every 15 minutes. `GITHUB_TOKEN` is optional and is passed to the sync worker. This image uses keyword fallback by default. Run `docker compose --profile app down` to stop the stack and keep the database volume.
 
 For the offline demo, stop `sync`, run `docker compose --profile app up -d app` to initialize the database, then run `docker compose --profile app run --rm --no-deps app python -m app.cli load-pilot`.
 
