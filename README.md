@@ -65,7 +65,7 @@ Set `ISSUE_SEARCH_METHOD` to `keyword`, `semantic`, or `hybrid` to choose the se
 
 `evaluation/pilot_pairs.csv` records five public VS Code duplicates and links to the closure evidence. `evaluation/pilot_snapshot.json` contains those drafts, their known originals, and a sample of bug reports from up to 30 days before each draft. The GitHub response supplied the titles, descriptions, states, and filing times. [GitHub Issues API](https://docs.github.com/en/rest/issues/issues)
 
-The evaluator searches using the five draft titles. Each search excludes its own report and any issue filed at or after its filing time. The snapshot captures the current titles and descriptions, which may include edits made after filing. Treat the results as a sanity check for the first milestone. A broader benchmark needs more verified positives, no-match examples, and held-out queries.
+The evaluator uses draft titles and excludes the draft issue and any issue filed at or after it. The pilot snapshot captures the current titles and descriptions, which may include edits made after filing. Treat the pilot results as an initial sanity check.
 
 ## Pilot results
 
@@ -81,7 +81,27 @@ Hybrid ranked every known original first, including the [terminal-toggle shortcu
 
 A separate run of 20 warm localhost HTTP requests measured **279.04 ms p95** for the hybrid API. The table above measures retrieval inside the benchmark and excludes HTTP and database connection setup.
 
-`evaluation/pilot_benchmark.json` records individual ranks and the corpus hash. For a larger held-out evaluation, pass `--snapshot`, `--pairs`, and `--no-matches` to the benchmark command.
+`evaluation/pilot_benchmark.json` records individual ranks and the corpus hash.
+
+## Held-out results
+
+The held-out benchmark contains 60 reports filed from September 13 to November 16, 2026, each with a distinct original issue. Each pair links to the automated GitHub closure comment that names its original. The originals predate the drafts, and none of the 120 paired issues are reused from the pilot. The snapshot adds 100 other bug reports sampled across four filing windows. It uses the titles visible at collection time and leaves descriptions empty because first-filed text was unavailable. The 20 authored no-match drafts are scoped to this snapshot.
+
+Run the same benchmark with Python 3.12, PostgreSQL, and the local MiniLM model enabled as described above.
+
+```powershell
+& $python -m app.cli benchmark --snapshot evaluation/heldout_snapshot.json --pairs evaluation/heldout_pairs.csv --no-matches evaluation/heldout_no_matches.txt
+```
+
+| Method | Original in top 3 | Original in top 5 | Mean reciprocal rank at 5 | No-match drafts with suggestions | Warm retrieval p95 |
+|---|---:|---:|---:|---:|---:|
+| Keyword | 42/60 | 47/60 | 0.6239 | 20/20 | 1.08 ms |
+| Semantic | 50/60 | 51/60 | 0.7264 | 20/20 | 33.88 ms |
+| Hybrid | 48/60 | 49/60 | 0.6894 | 20/20 | 34.69 ms |
+
+Semantic search found the original of the [SSH bootstrap report](https://github.com/microsoft/vscode/issues/346219) at rank 1. Hybrid ranked it fifth and keyword missed it in the top five. All three methods produced suggestions for every authored no-match draft, so the benchmark gives no evidence for an automatic no-match cutoff.
+
+The measured run used Python 3.12, PostgreSQL 18.6, and CPU MiniLM on Windows with an AMD Ryzen 7 7730U. Timings measure warm retrieval inside the evaluator. `evaluation/heldout_benchmark.json` records the input hashes, individual ranks, and suggestions for every no-match draft. The results apply to a title-only sample drawn from reports with explicit duplicate links. The live app still defaults to hybrid search and can use issue descriptions.
 
 ## Refresh and roll back
 

@@ -1,0 +1,2685 @@
+{
+  "corpus": "heldout_snapshot.json",
+  "corpus_sha256": "905f89d9a9cb59a86c7f0b17df18b8b0a292e3928f4dc2e238ec9075fa4e6d38",
+  "pairs_sha256": "3ce3c705e984a0a17dd25f8c6df174ab7f7b6298babeed8ef13504f57f9d3ba8",
+  "no_matches_sha256": "07e3e5195cd667b3d99826da3f0e83dea33078b0085f7ab606f1ce12857087b9",
+  "issues": 220,
+  "model_revision": "minilm-avx2-mean-v1-1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "ranking_version": "keyword-minilm-rrf60-v1",
+  "methods": {
+    "keyword": {
+      "hits_at_3": 42,
+      "hits_at_5": 47,
+      "positive_queries": 60,
+      "mean_reciprocal_rank_at_5": 0.6239,
+      "no_match_queries": 20,
+      "no_match_queries_with_suggestions": 20,
+      "p95_retrieval_ms": 1.08,
+      "cases": [
+        {
+          "draft_issue": 336061,
+          "expected_issue": 306017,
+          "rank": 1,
+          "top_five": [
+            306017,
+            55044,
+            288094,
+            290290,
+            313703
+          ]
+        },
+        {
+          "draft_issue": 336085,
+          "expected_issue": 255613,
+          "rank": 1,
+          "top_five": [
+            255613,
+            324809,
+            288094,
+            296469,
+            301414
+          ]
+        },
+        {
+          "draft_issue": 337582,
+          "expected_issue": 335320,
+          "rank": 3,
+          "top_five": [
+            313703,
+            333447,
+            335320,
+            335718,
+            324809
+          ]
+        },
+        {
+          "draft_issue": 337933,
+          "expected_issue": 335774,
+          "rank": 3,
+          "top_five": [
+            333447,
+            335663,
+            335774,
+            336085,
+            255613
+          ]
+        },
+        {
+          "draft_issue": 338095,
+          "expected_issue": 296469,
+          "rank": 1,
+          "top_five": [
+            296469,
+            333447,
+            332051,
+            332082,
+            337420
+          ]
+        },
+        {
+          "draft_issue": 338876,
+          "expected_issue": 338596,
+          "rank": 1,
+          "top_five": [
+            338596,
+            191094,
+            242428,
+            332085,
+            336085
+          ]
+        },
+        {
+          "draft_issue": 338978,
+          "expected_issue": 330391,
+          "rank": 1,
+          "top_five": [
+            330391,
+            290290,
+            296469,
+            332020,
+            333153
+          ]
+        },
+        {
+          "draft_issue": 339276,
+          "expected_issue": 325618,
+          "rank": 1,
+          "top_five": [
+            325618,
+            332072,
+            339177,
+            335623,
+            55044
+          ]
+        },
+        {
+          "draft_issue": 339781,
+          "expected_issue": 329209,
+          "rank": 1,
+          "top_five": [
+            329209,
+            335644,
+            338978
+          ]
+        },
+        {
+          "draft_issue": 339966,
+          "expected_issue": 279209,
+          "rank": null,
+          "top_five": [
+            335774,
+            337933,
+            255613,
+            246105,
+            335663
+          ]
+        },
+        {
+          "draft_issue": 340452,
+          "expected_issue": 333153,
+          "rank": 1,
+          "top_five": [
+            333153,
+            333447,
+            338095,
+            296469,
+            338876
+          ]
+        },
+        {
+          "draft_issue": 340707,
+          "expected_issue": 340489,
+          "rank": 1,
+          "top_five": [
+            340489,
+            332020,
+            333153,
+            331879,
+            331884
+          ]
+        },
+        {
+          "draft_issue": 340736,
+          "expected_issue": 324809,
+          "rank": 1,
+          "top_five": [
+            324809,
+            338876,
+            338596,
+            333447,
+            332085
+          ]
+        },
+        {
+          "draft_issue": 340862,
+          "expected_issue": 338790,
+          "rank": 1,
+          "top_five": [
+            338790,
+            335638,
+            335755,
+            339221
+          ]
+        },
+        {
+          "draft_issue": 341980,
+          "expected_issue": 55044,
+          "rank": 1,
+          "top_five": [
+            55044,
+            290290,
+            335718,
+            336061
+          ]
+        },
+        {
+          "draft_issue": 342001,
+          "expected_issue": 340493,
+          "rank": 1,
+          "top_five": [
+            340493,
+            296469,
+            338876,
+            338949,
+            340452
+          ]
+        },
+        {
+          "draft_issue": 342216,
+          "expected_issue": 301414,
+          "rank": 5,
+          "top_five": [
+            324809,
+            338876,
+            288094,
+            296469,
+            301414
+          ]
+        },
+        {
+          "draft_issue": 342447,
+          "expected_issue": 338194,
+          "rank": 1,
+          "top_five": [
+            338194,
+            331823,
+            325618,
+            331807,
+            331879
+          ]
+        },
+        {
+          "draft_issue": 342533,
+          "expected_issue": 323131,
+          "rank": 1,
+          "top_five": [
+            323131,
+            288094,
+            328684,
+            331807,
+            331811
+          ]
+        },
+        {
+          "draft_issue": 342804,
+          "expected_issue": 300659,
+          "rank": 1,
+          "top_five": [
+            300659,
+            339097,
+            332020,
+            333447,
+            335644
+          ]
+        },
+        {
+          "draft_issue": 343471,
+          "expected_issue": 333447,
+          "rank": 1,
+          "top_five": [
+            333447,
+            324809,
+            340736,
+            343272,
+            313703
+          ]
+        },
+        {
+          "draft_issue": 343482,
+          "expected_issue": 313703,
+          "rank": 2,
+          "top_five": [
+            337582,
+            313703,
+            328684,
+            333447,
+            337517
+          ]
+        },
+        {
+          "draft_issue": 343851,
+          "expected_issue": 337517,
+          "rank": 1,
+          "top_five": [
+            337517,
+            324809,
+            343336,
+            288094,
+            301414
+          ]
+        },
+        {
+          "draft_issue": 344186,
+          "expected_issue": 344178,
+          "rank": 5,
+          "top_five": [
+            338876,
+            340736,
+            338596,
+            340452,
+            344178
+          ]
+        },
+        {
+          "draft_issue": 344212,
+          "expected_issue": 337420,
+          "rank": 4,
+          "top_five": [
+            333447,
+            332051,
+            335731,
+            337420,
+            338949
+          ]
+        },
+        {
+          "draft_issue": 344451,
+          "expected_issue": 339363,
+          "rank": null,
+          "top_five": [
+            191094,
+            242428,
+            246105,
+            300659,
+            316604
+          ]
+        },
+        {
+          "draft_issue": 344550,
+          "expected_issue": 342470,
+          "rank": 1,
+          "top_five": [
+            342470,
+            325618,
+            338876,
+            338596,
+            343108
+          ]
+        },
+        {
+          "draft_issue": 344553,
+          "expected_issue": 343406,
+          "rank": 1,
+          "top_five": [
+            343406,
+            343316,
+            328684,
+            335752,
+            335755
+          ]
+        },
+        {
+          "draft_issue": 344576,
+          "expected_issue": 338949,
+          "rank": 2,
+          "top_five": [
+            342582,
+            338949,
+            332085,
+            343227,
+            342001
+          ]
+        },
+        {
+          "draft_issue": 344694,
+          "expected_issue": 316604,
+          "rank": 3,
+          "top_five": [
+            332020,
+            343250,
+            316604,
+            328684,
+            330391
+          ]
+        },
+        {
+          "draft_issue": 344887,
+          "expected_issue": 242428,
+          "rank": null,
+          "top_five": [
+            339228,
+            324809,
+            331909,
+            332057,
+            339207
+          ]
+        },
+        {
+          "draft_issue": 345100,
+          "expected_issue": 191094,
+          "rank": null,
+          "top_five": [
+            255613,
+            333447,
+            338095,
+            339347,
+            340452
+          ]
+        },
+        {
+          "draft_issue": 345180,
+          "expected_issue": 344969,
+          "rank": null,
+          "top_five": [
+            333447,
+            344186,
+            338876,
+            191094,
+            331967
+          ]
+        },
+        {
+          "draft_issue": 345554,
+          "expected_issue": 246105,
+          "rank": 2,
+          "top_five": [
+            343106,
+            246105,
+            323131,
+            335738
+          ]
+        },
+        {
+          "draft_issue": 345815,
+          "expected_issue": 344973,
+          "rank": null,
+          "top_five": [
+            288094,
+            331807,
+            331811,
+            331980,
+            338194
+          ]
+        },
+        {
+          "draft_issue": 345994,
+          "expected_issue": 328684,
+          "rank": 1,
+          "top_five": [
+            328684,
+            333447,
+            343336,
+            338949,
+            339097
+          ]
+        },
+        {
+          "draft_issue": 346027,
+          "expected_issue": 346023,
+          "rank": null,
+          "top_five": [
+            333447,
+            343471,
+            345180,
+            340736,
+            324809
+          ]
+        },
+        {
+          "draft_issue": 346175,
+          "expected_issue": 305853,
+          "rank": 2,
+          "top_five": [
+            333153,
+            305853,
+            331980,
+            332072,
+            339055
+          ]
+        },
+        {
+          "draft_issue": 346219,
+          "expected_issue": 342764,
+          "rank": null,
+          "top_five": [
+            331769,
+            333447,
+            343162,
+            332020,
+            343250
+          ]
+        },
+        {
+          "draft_issue": 346260,
+          "expected_issue": 341514,
+          "rank": 1,
+          "top_five": [
+            341514,
+            331807,
+            296469,
+            325618,
+            331823
+          ]
+        },
+        {
+          "draft_issue": 346325,
+          "expected_issue": 345857,
+          "rank": null,
+          "top_five": [
+            288094,
+            331807,
+            331852,
+            339103,
+            339219
+          ]
+        },
+        {
+          "draft_issue": 346349,
+          "expected_issue": 345575,
+          "rank": 5,
+          "top_five": [
+            345857,
+            331852,
+            339219,
+            343471,
+            345575
+          ]
+        },
+        {
+          "draft_issue": 346491,
+          "expected_issue": 346473,
+          "rank": 1,
+          "top_five": [
+            346473,
+            338876,
+            332085,
+            338596,
+            340736
+          ]
+        },
+        {
+          "draft_issue": 346590,
+          "expected_issue": 346579,
+          "rank": 1,
+          "top_five": [
+            346579,
+            333447,
+            313703,
+            332020,
+            332051
+          ]
+        },
+        {
+          "draft_issue": 346630,
+          "expected_issue": 288094,
+          "rank": null,
+          "top_five": [
+            332082,
+            335731,
+            339219,
+            340489,
+            340707
+          ]
+        },
+        {
+          "draft_issue": 346786,
+          "expected_issue": 346020,
+          "rank": 2,
+          "top_five": [
+            328684,
+            346020,
+            345180,
+            346023,
+            333153
+          ]
+        },
+        {
+          "draft_issue": 346916,
+          "expected_issue": 343839,
+          "rank": 1,
+          "top_five": [
+            343839,
+            344973,
+            346260,
+            346473,
+            346491
+          ]
+        },
+        {
+          "draft_issue": 346941,
+          "expected_issue": 304713,
+          "rank": 1,
+          "top_five": [
+            304713,
+            335623,
+            325618,
+            335752,
+            338433
+          ]
+        },
+        {
+          "draft_issue": 346962,
+          "expected_issue": 346490,
+          "rank": 1,
+          "top_five": [
+            346490,
+            343406,
+            342470,
+            344973,
+            333153
+          ]
+        },
+        {
+          "draft_issue": 347255,
+          "expected_issue": 346240,
+          "rank": 4,
+          "top_five": [
+            338095,
+            340983,
+            342582,
+            346240,
+            331904
+          ]
+        },
+        {
+          "draft_issue": 347328,
+          "expected_issue": 338433,
+          "rank": 1,
+          "top_five": [
+            338433,
+            343176,
+            345180,
+            346023,
+            346027
+          ]
+        },
+        {
+          "draft_issue": 347407,
+          "expected_issue": 346242,
+          "rank": null,
+          "top_five": [
+            344212,
+            343250,
+            333447,
+            335719,
+            338949
+          ]
+        },
+        {
+          "draft_issue": 347496,
+          "expected_issue": 342582,
+          "rank": null,
+          "top_five": [
+            338876,
+            346490,
+            346962,
+            338596,
+            340736
+          ]
+        },
+        {
+          "draft_issue": 347541,
+          "expected_issue": 338530,
+          "rank": 1,
+          "top_five": [
+            338530,
+            333447,
+            339097,
+            343189,
+            343232
+          ]
+        },
+        {
+          "draft_issue": 347579,
+          "expected_issue": 342919,
+          "rank": 1,
+          "top_five": [
+            342919,
+            304713,
+            323131,
+            335663,
+            342533
+          ]
+        },
+        {
+          "draft_issue": 347788,
+          "expected_issue": 290290,
+          "rank": 1,
+          "top_five": [
+            290290,
+            328684,
+            330391,
+            345994,
+            332020
+          ]
+        },
+        {
+          "draft_issue": 348078,
+          "expected_issue": 347909,
+          "rank": 1,
+          "top_five": [
+            347909,
+            340489,
+            340983,
+            346962,
+            335755
+          ]
+        },
+        {
+          "draft_issue": 348138,
+          "expected_issue": 335780,
+          "rank": null,
+          "top_five": [
+            338095,
+            340452,
+            342582,
+            343419,
+            344576
+          ]
+        },
+        {
+          "draft_issue": 348480,
+          "expected_issue": 340983,
+          "rank": 3,
+          "top_five": [
+            338949,
+            339228,
+            340983,
+            344887,
+            324809
+          ]
+        },
+        {
+          "draft_issue": 348545,
+          "expected_issue": 345158,
+          "rank": 2,
+          "top_five": [
+            296469,
+            345158,
+            341514,
+            340489,
+            340983
+          ]
+        }
+      ],
+      "no_match_cases": [
+        {
+          "draft": "Braille display loses Explorer focus after switching to a renamed workspace folder",
+          "top_three": [
+            335752,
+            339347,
+            343316
+          ]
+        },
+        {
+          "draft": "Notebook output PDF export drops generated figure captions after cell reordering",
+          "top_three": [
+            331909,
+            338790,
+            339036
+          ]
+        },
+        {
+          "draft": "Emmet wraps a multiline SVG attribute in the wrong indentation when using tabs",
+          "top_three": [
+            343227,
+            331914,
+            331979
+          ]
+        },
+        {
+          "draft": "Git graph keyboard selection jumps past lightweight tags after collapsing a branch lane",
+          "top_three": [
+            342533,
+            344212,
+            344576
+          ]
+        },
+        {
+          "draft": "Sticky scroll keeps the wrong interface name after folding a TypeScript namespace",
+          "top_three": [
+            346242,
+            332072,
+            335752
+          ]
+        },
+        {
+          "draft": "The task picker drops Cancelled status when switching between two workspace folders",
+          "top_three": [
+            335672,
+            335752,
+            339347
+          ]
+        },
+        {
+          "draft": "Remote serial tunnel prompts for a missing certificate after picking a saved host profile",
+          "top_three": [
+            331879,
+            331909,
+            344887
+          ]
+        },
+        {
+          "draft": "Markdown preview repeats a table caption after toggling side-by-side preview twice",
+          "top_three": [
+            342919,
+            347541,
+            347579
+          ]
+        },
+        {
+          "draft": "Diff editor line wrapping offsets breadcrumbs in an inline YAML merge conflict",
+          "top_three": [
+            343106,
+            246105,
+            335701
+          ]
+        },
+        {
+          "draft": "Outline tree keyboard navigation skips enum members after filtering generated symbols",
+          "top_three": [
+            343176,
+            331811,
+            304713
+          ]
+        },
+        {
+          "draft": "Extension profile export sorts keybinding chords by the second key instead of the first",
+          "top_three": [
+            288094,
+            333153,
+            335320
+          ]
+        },
+        {
+          "draft": "Problems panel announces warning counts twice when a linked task stops",
+          "top_three": [
+            255613,
+            331884,
+            331904
+          ]
+        },
+        {
+          "draft": "Search results show an outdated reveal range after undoing a file rename in Explorer",
+          "top_three": [
+            331884,
+            343201,
+            345857
+          ]
+        },
+        {
+          "draft": "Terminal command history renders East Asian full-width characters as separate columns after reconnect",
+          "top_three": [
+            335755,
+            331884,
+            246105
+          ]
+        },
+        {
+          "draft": "Settings editor copies the internal setting ID when copying an enum option label",
+          "top_three": [
+            191094,
+            333153,
+            339221
+          ]
+        },
+        {
+          "draft": "Screen reader reads deleted Jupyter notebook cell tags after a cell is moved",
+          "top_three": [
+            323131,
+            331980,
+            339115
+          ]
+        },
+        {
+          "draft": "Chat attachment picker truncates a workspace-relative filename containing combining marks",
+          "top_three": [
+            335718,
+            339228,
+            344553
+          ]
+        },
+        {
+          "draft": "Copilot chat loses keyboard focus when dismissing an unopened attachment preview with Escape",
+          "top_three": [
+            337517,
+            324809,
+            288094
+          ]
+        },
+        {
+          "draft": "Chat response copy omits literal tab characters from an indented plain-text example",
+          "top_three": [
+            335614,
+            339148,
+            347909
+          ]
+        },
+        {
+          "draft": "Chat transcript export duplicates the heading after collapsing a quoted code block",
+          "top_three": [
+            346260,
+            331807,
+            339103
+          ]
+        }
+      ]
+    },
+    "semantic": {
+      "hits_at_3": 50,
+      "hits_at_5": 51,
+      "positive_queries": 60,
+      "mean_reciprocal_rank_at_5": 0.7264,
+      "no_match_queries": 20,
+      "no_match_queries_with_suggestions": 20,
+      "p95_retrieval_ms": 33.88,
+      "cases": [
+        {
+          "draft_issue": 336061,
+          "expected_issue": 306017,
+          "rank": 1,
+          "top_five": [
+            306017,
+            331853,
+            335731,
+            335612,
+            335623
+          ]
+        },
+        {
+          "draft_issue": 336085,
+          "expected_issue": 255613,
+          "rank": 1,
+          "top_five": [
+            255613,
+            331807,
+            246105,
+            316604,
+            335719
+          ]
+        },
+        {
+          "draft_issue": 337582,
+          "expected_issue": 335320,
+          "rank": 1,
+          "top_five": [
+            335320,
+            335614,
+            301414,
+            313703,
+            332057
+          ]
+        },
+        {
+          "draft_issue": 337933,
+          "expected_issue": 335774,
+          "rank": 1,
+          "top_five": [
+            335774,
+            306017,
+            331807,
+            336085,
+            325618
+          ]
+        },
+        {
+          "draft_issue": 338095,
+          "expected_issue": 296469,
+          "rank": 1,
+          "top_five": [
+            296469,
+            290290,
+            335752,
+            330391,
+            332051
+          ]
+        },
+        {
+          "draft_issue": 338876,
+          "expected_issue": 338596,
+          "rank": 1,
+          "top_five": [
+            338596,
+            331807,
+            306017,
+            301414,
+            316604
+          ]
+        },
+        {
+          "draft_issue": 338978,
+          "expected_issue": 330391,
+          "rank": 1,
+          "top_five": [
+            330391,
+            290290,
+            338095,
+            335752,
+            332051
+          ]
+        },
+        {
+          "draft_issue": 339276,
+          "expected_issue": 325618,
+          "rank": 1,
+          "top_five": [
+            325618,
+            332072,
+            332085,
+            329209,
+            339177
+          ]
+        },
+        {
+          "draft_issue": 339781,
+          "expected_issue": 329209,
+          "rank": 1,
+          "top_five": [
+            329209,
+            338876,
+            339276,
+            338978,
+            301414
+          ]
+        },
+        {
+          "draft_issue": 339966,
+          "expected_issue": 279209,
+          "rank": null,
+          "top_five": [
+            335774,
+            337933,
+            246105,
+            255613,
+            339036
+          ]
+        },
+        {
+          "draft_issue": 340452,
+          "expected_issue": 333153,
+          "rank": 2,
+          "top_five": [
+            338876,
+            333153,
+            331807,
+            306017,
+            332085
+          ]
+        },
+        {
+          "draft_issue": 340707,
+          "expected_issue": 340489,
+          "rank": 1,
+          "top_five": [
+            340489,
+            337420,
+            332082,
+            332020,
+            331769
+          ]
+        },
+        {
+          "draft_issue": 340736,
+          "expected_issue": 324809,
+          "rank": 3,
+          "top_five": [
+            338596,
+            331807,
+            324809,
+            339103,
+            338876
+          ]
+        },
+        {
+          "draft_issue": 340862,
+          "expected_issue": 338790,
+          "rank": 1,
+          "top_five": [
+            338790,
+            339076,
+            331853,
+            337420,
+            335731
+          ]
+        },
+        {
+          "draft_issue": 341980,
+          "expected_issue": 55044,
+          "rank": 1,
+          "top_five": [
+            55044,
+            191094,
+            242428,
+            338596,
+            339148
+          ]
+        },
+        {
+          "draft_issue": 342001,
+          "expected_issue": 340493,
+          "rank": 1,
+          "top_five": [
+            340493,
+            338596,
+            336085,
+            340452,
+            338876
+          ]
+        },
+        {
+          "draft_issue": 342216,
+          "expected_issue": 301414,
+          "rank": 2,
+          "top_five": [
+            306017,
+            301414,
+            338876,
+            339363,
+            331807
+          ]
+        },
+        {
+          "draft_issue": 342447,
+          "expected_issue": 338194,
+          "rank": 1,
+          "top_five": [
+            338194,
+            341980,
+            335688,
+            339305,
+            339102
+          ]
+        },
+        {
+          "draft_issue": 342533,
+          "expected_issue": 323131,
+          "rank": 1,
+          "top_five": [
+            323131,
+            331852,
+            335663,
+            331807,
+            335619
+          ]
+        },
+        {
+          "draft_issue": 342804,
+          "expected_issue": 300659,
+          "rank": 1,
+          "top_five": [
+            300659,
+            335644,
+            335650,
+            335675,
+            191094
+          ]
+        },
+        {
+          "draft_issue": 343471,
+          "expected_issue": 333447,
+          "rank": null,
+          "top_five": [
+            324809,
+            340736,
+            331807,
+            337517,
+            288094
+          ]
+        },
+        {
+          "draft_issue": 343482,
+          "expected_issue": 313703,
+          "rank": 2,
+          "top_five": [
+            339207,
+            313703,
+            335612,
+            343471,
+            331852
+          ]
+        },
+        {
+          "draft_issue": 343851,
+          "expected_issue": 337517,
+          "rank": 3,
+          "top_five": [
+            343482,
+            339219,
+            337517,
+            343530,
+            343336
+          ]
+        },
+        {
+          "draft_issue": 344186,
+          "expected_issue": 344178,
+          "rank": 2,
+          "top_five": [
+            338876,
+            344178,
+            340736,
+            340452,
+            338596
+          ]
+        },
+        {
+          "draft_issue": 344212,
+          "expected_issue": 337420,
+          "rank": 1,
+          "top_five": [
+            337420,
+            335731,
+            335752,
+            343163,
+            340489
+          ]
+        },
+        {
+          "draft_issue": 344451,
+          "expected_issue": 339363,
+          "rank": null,
+          "top_five": [
+            336085,
+            331852,
+            343292,
+            343839,
+            343162
+          ]
+        },
+        {
+          "draft_issue": 344550,
+          "expected_issue": 342470,
+          "rank": 1,
+          "top_five": [
+            342470,
+            340736,
+            331807,
+            339103,
+            338596
+          ]
+        },
+        {
+          "draft_issue": 344553,
+          "expected_issue": 343406,
+          "rank": 1,
+          "top_five": [
+            343406,
+            343336,
+            328684,
+            339219,
+            335752
+          ]
+        },
+        {
+          "draft_issue": 344576,
+          "expected_issue": 338949,
+          "rank": 2,
+          "top_five": [
+            342582,
+            338949,
+            340452,
+            343227,
+            344178
+          ]
+        },
+        {
+          "draft_issue": 344694,
+          "expected_issue": 316604,
+          "rank": 1,
+          "top_five": [
+            316604,
+            339097,
+            342582,
+            338978,
+            296469
+          ]
+        },
+        {
+          "draft_issue": 344887,
+          "expected_issue": 242428,
+          "rank": 1,
+          "top_five": [
+            242428,
+            339148,
+            305853,
+            335320,
+            301414
+          ]
+        },
+        {
+          "draft_issue": 345100,
+          "expected_issue": 191094,
+          "rank": 1,
+          "top_five": [
+            191094,
+            341980,
+            339207,
+            339781,
+            335655
+          ]
+        },
+        {
+          "draft_issue": 345180,
+          "expected_issue": 344969,
+          "rank": null,
+          "top_five": [
+            333447,
+            337933,
+            343839,
+            343176,
+            331967
+          ]
+        },
+        {
+          "draft_issue": 345554,
+          "expected_issue": 246105,
+          "rank": 2,
+          "top_five": [
+            343106,
+            246105,
+            331937,
+            323131,
+            55044
+          ]
+        },
+        {
+          "draft_issue": 345815,
+          "expected_issue": 344973,
+          "rank": null,
+          "top_five": [
+            342764,
+            331889,
+            343108,
+            331807,
+            331879
+          ]
+        },
+        {
+          "draft_issue": 345994,
+          "expected_issue": 328684,
+          "rank": 1,
+          "top_five": [
+            328684,
+            343336,
+            344553,
+            339097,
+            330391
+          ]
+        },
+        {
+          "draft_issue": 346027,
+          "expected_issue": 346023,
+          "rank": 3,
+          "top_five": [
+            343471,
+            333447,
+            346023,
+            340736,
+            340493
+          ]
+        },
+        {
+          "draft_issue": 346175,
+          "expected_issue": 305853,
+          "rank": 1,
+          "top_five": [
+            305853,
+            339228,
+            339055,
+            333153,
+            339092
+          ]
+        },
+        {
+          "draft_issue": 346219,
+          "expected_issue": 342764,
+          "rank": 1,
+          "top_five": [
+            342764,
+            331769,
+            335755,
+            333447,
+            343502
+          ]
+        },
+        {
+          "draft_issue": 346260,
+          "expected_issue": 341514,
+          "rank": 3,
+          "top_five": [
+            331807,
+            288094,
+            341514,
+            343471,
+            306017
+          ]
+        },
+        {
+          "draft_issue": 346325,
+          "expected_issue": 345857,
+          "rank": 1,
+          "top_five": [
+            345857,
+            343336,
+            343482,
+            343851,
+            313703
+          ]
+        },
+        {
+          "draft_issue": 346349,
+          "expected_issue": 345575,
+          "rank": 2,
+          "top_five": [
+            345857,
+            345575,
+            343482,
+            346325,
+            331852
+          ]
+        },
+        {
+          "draft_issue": 346491,
+          "expected_issue": 346473,
+          "rank": 1,
+          "top_five": [
+            346473,
+            344186,
+            338876,
+            343839,
+            340736
+          ]
+        },
+        {
+          "draft_issue": 346590,
+          "expected_issue": 346579,
+          "rank": 1,
+          "top_five": [
+            346579,
+            343530,
+            343272,
+            335731,
+            313703
+          ]
+        },
+        {
+          "draft_issue": 346630,
+          "expected_issue": 288094,
+          "rank": null,
+          "top_five": [
+            335731,
+            332082,
+            339219,
+            343163,
+            343502
+          ]
+        },
+        {
+          "draft_issue": 346786,
+          "expected_issue": 346020,
+          "rank": 4,
+          "top_five": [
+            345994,
+            345180,
+            328684,
+            346020,
+            344553
+          ]
+        },
+        {
+          "draft_issue": 346916,
+          "expected_issue": 343839,
+          "rank": 1,
+          "top_five": [
+            343839,
+            331823,
+            346490,
+            344973,
+            316604
+          ]
+        },
+        {
+          "draft_issue": 346941,
+          "expected_issue": 304713,
+          "rank": 1,
+          "top_five": [
+            304713,
+            343201,
+            331811,
+            346916,
+            335677
+          ]
+        },
+        {
+          "draft_issue": 346962,
+          "expected_issue": 346490,
+          "rank": 1,
+          "top_five": [
+            346490,
+            344973,
+            343406,
+            343471,
+            342582
+          ]
+        },
+        {
+          "draft_issue": 347255,
+          "expected_issue": 346240,
+          "rank": 1,
+          "top_five": [
+            346240,
+            338095,
+            296469,
+            339228,
+            337420
+          ]
+        },
+        {
+          "draft_issue": 347328,
+          "expected_issue": 338433,
+          "rank": 1,
+          "top_five": [
+            338433,
+            339305,
+            338194,
+            335677,
+            343162
+          ]
+        },
+        {
+          "draft_issue": 347407,
+          "expected_issue": 346242,
+          "rank": 1,
+          "top_five": [
+            346242,
+            345575,
+            343250,
+            339312,
+            339177
+          ]
+        },
+        {
+          "draft_issue": 347496,
+          "expected_issue": 342582,
+          "rank": null,
+          "top_five": [
+            346962,
+            343406,
+            344973,
+            346490,
+            344186
+          ]
+        },
+        {
+          "draft_issue": 347541,
+          "expected_issue": 338530,
+          "rank": 1,
+          "top_five": [
+            338530,
+            331979,
+            332070,
+            343466,
+            335740
+          ]
+        },
+        {
+          "draft_issue": 347579,
+          "expected_issue": 342919,
+          "rank": 1,
+          "top_five": [
+            342919,
+            343106,
+            343362,
+            335663,
+            339076
+          ]
+        },
+        {
+          "draft_issue": 347788,
+          "expected_issue": 290290,
+          "rank": 1,
+          "top_five": [
+            290290,
+            338978,
+            330391,
+            343250,
+            344576
+          ]
+        },
+        {
+          "draft_issue": 348078,
+          "expected_issue": 347909,
+          "rank": 2,
+          "top_five": [
+            340489,
+            347909,
+            332051,
+            343502,
+            344212
+          ]
+        },
+        {
+          "draft_issue": 348138,
+          "expected_issue": 335780,
+          "rank": null,
+          "top_five": [
+            340452,
+            344576,
+            343520,
+            344178,
+            343419
+          ]
+        },
+        {
+          "draft_issue": 348480,
+          "expected_issue": 340983,
+          "rank": null,
+          "top_five": [
+            305853,
+            339228,
+            288094,
+            346175,
+            328684
+          ]
+        },
+        {
+          "draft_issue": 348545,
+          "expected_issue": 345158,
+          "rank": 1,
+          "top_five": [
+            345158,
+            342582,
+            343250,
+            296469,
+            344973
+          ]
+        }
+      ],
+      "no_match_cases": [
+        {
+          "draft": "Braille display loses Explorer focus after switching to a renamed workspace folder",
+          "top_three": [
+            339092,
+            343316,
+            342804
+          ]
+        },
+        {
+          "draft": "Notebook output PDF export drops generated figure captions after cell reordering",
+          "top_three": [
+            343482,
+            339103,
+            343362
+          ]
+        },
+        {
+          "draft": "Emmet wraps a multiline SVG attribute in the wrong indentation when using tabs",
+          "top_three": [
+            331937,
+            331979,
+            331914
+          ]
+        },
+        {
+          "draft": "Git graph keyboard selection jumps past lightweight tags after collapsing a branch lane",
+          "top_three": [
+            246105,
+            339256,
+            343201
+          ]
+        },
+        {
+          "draft": "Sticky scroll keeps the wrong interface name after folding a TypeScript namespace",
+          "top_three": [
+            347496,
+            343362,
+            331988
+          ]
+        },
+        {
+          "draft": "The task picker drops Cancelled status when switching between two workspace folders",
+          "top_three": [
+            339092,
+            335672,
+            335752
+          ]
+        },
+        {
+          "draft": "Remote serial tunnel prompts for a missing certificate after picking a saved host profile",
+          "top_three": [
+            331909,
+            343272,
+            343520
+          ]
+        },
+        {
+          "draft": "Markdown preview repeats a table caption after toggling side-by-side preview twice",
+          "top_three": [
+            347579,
+            342919,
+            335663
+          ]
+        },
+        {
+          "draft": "Diff editor line wrapping offsets breadcrumbs in an inline YAML merge conflict",
+          "top_three": [
+            335701,
+            343106,
+            343176
+          ]
+        },
+        {
+          "draft": "Outline tree keyboard navigation skips enum members after filtering generated symbols",
+          "top_three": [
+            347579,
+            342919,
+            343176
+          ]
+        },
+        {
+          "draft": "Extension profile export sorts keybinding chords by the second key instead of the first",
+          "top_three": [
+            342001,
+            343227,
+            343362
+          ]
+        },
+        {
+          "draft": "Problems panel announces warning counts twice when a linked task stops",
+          "top_three": [
+            339076,
+            340862,
+            343189
+          ]
+        },
+        {
+          "draft": "Search results show an outdated reveal range after undoing a file rename in Explorer",
+          "top_three": [
+            343201,
+            345575,
+            346020
+          ]
+        },
+        {
+          "draft": "Terminal command history renders East Asian full-width characters as separate columns after reconnect",
+          "top_three": [
+            335619,
+            339256,
+            335655
+          ]
+        },
+        {
+          "draft": "Settings editor copies the internal setting ID when copying an enum option label",
+          "top_three": [
+            343250,
+            191094,
+            347407
+          ]
+        },
+        {
+          "draft": "Screen reader reads deleted Jupyter notebook cell tags after a cell is moved",
+          "top_three": [
+            343106,
+            331853,
+            343176
+          ]
+        },
+        {
+          "draft": "Chat attachment picker truncates a workspace-relative filename containing combining marks",
+          "top_three": [
+            346023,
+            346786,
+            345994
+          ]
+        },
+        {
+          "draft": "Copilot chat loses keyboard focus when dismissing an unopened attachment preview with Escape",
+          "top_three": [
+            337517,
+            324809,
+            348480
+          ]
+        },
+        {
+          "draft": "Chat response copy omits literal tab characters from an indented plain-text example",
+          "top_three": [
+            348480,
+            331852,
+            342533
+          ]
+        },
+        {
+          "draft": "Chat transcript export duplicates the heading after collapsing a quoted code block",
+          "top_three": [
+            343530,
+            346325,
+            339148
+          ]
+        }
+      ]
+    },
+    "hybrid": {
+      "hits_at_3": 48,
+      "hits_at_5": 49,
+      "positive_queries": 60,
+      "mean_reciprocal_rank_at_5": 0.6894,
+      "no_match_queries": 20,
+      "no_match_queries_with_suggestions": 20,
+      "p95_retrieval_ms": 34.69,
+      "cases": [
+        {
+          "draft_issue": 336061,
+          "expected_issue": 306017,
+          "rank": 1,
+          "top_five": [
+            306017,
+            335623,
+            313703,
+            288094,
+            55044
+          ]
+        },
+        {
+          "draft_issue": 336085,
+          "expected_issue": 255613,
+          "rank": 1,
+          "top_five": [
+            255613,
+            288094,
+            316604,
+            306017,
+            324809
+          ]
+        },
+        {
+          "draft_issue": 337582,
+          "expected_issue": 335320,
+          "rank": 1,
+          "top_five": [
+            335320,
+            313703,
+            301414,
+            335718,
+            335614
+          ]
+        },
+        {
+          "draft_issue": 337933,
+          "expected_issue": 335774,
+          "rank": 1,
+          "top_five": [
+            335774,
+            336085,
+            306017,
+            333447,
+            324809
+          ]
+        },
+        {
+          "draft_issue": 338095,
+          "expected_issue": 296469,
+          "rank": 1,
+          "top_five": [
+            296469,
+            332051,
+            290290,
+            337420,
+            330391
+          ]
+        },
+        {
+          "draft_issue": 338876,
+          "expected_issue": 338596,
+          "rank": 1,
+          "top_five": [
+            338596,
+            242428,
+            332085,
+            191094,
+            306017
+          ]
+        },
+        {
+          "draft_issue": 338978,
+          "expected_issue": 330391,
+          "rank": 1,
+          "top_five": [
+            330391,
+            290290,
+            296469,
+            332020,
+            328684
+          ]
+        },
+        {
+          "draft_issue": 339276,
+          "expected_issue": 325618,
+          "rank": 1,
+          "top_five": [
+            325618,
+            332072,
+            339177,
+            335718,
+            335623
+          ]
+        },
+        {
+          "draft_issue": 339781,
+          "expected_issue": 329209,
+          "rank": 1,
+          "top_five": [
+            329209,
+            338978,
+            335644,
+            338876,
+            339276
+          ]
+        },
+        {
+          "draft_issue": 339966,
+          "expected_issue": 279209,
+          "rank": null,
+          "top_five": [
+            335774,
+            337933,
+            246105,
+            255613,
+            335663
+          ]
+        },
+        {
+          "draft_issue": 340452,
+          "expected_issue": 333153,
+          "rank": 1,
+          "top_five": [
+            333153,
+            338876,
+            332085,
+            316604,
+            338949
+          ]
+        },
+        {
+          "draft_issue": 340707,
+          "expected_issue": 340489,
+          "rank": 1,
+          "top_five": [
+            340489,
+            332020,
+            333153,
+            331879,
+            335755
+          ]
+        },
+        {
+          "draft_issue": 340736,
+          "expected_issue": 324809,
+          "rank": 1,
+          "top_five": [
+            324809,
+            338596,
+            338876,
+            333447,
+            331807
+          ]
+        },
+        {
+          "draft_issue": 340862,
+          "expected_issue": 338790,
+          "rank": 1,
+          "top_five": [
+            338790,
+            335638,
+            339076,
+            331853,
+            335755
+          ]
+        },
+        {
+          "draft_issue": 341980,
+          "expected_issue": 55044,
+          "rank": 1,
+          "top_five": [
+            55044,
+            191094,
+            290290,
+            242428,
+            335718
+          ]
+        },
+        {
+          "draft_issue": 342001,
+          "expected_issue": 340493,
+          "rank": 1,
+          "top_five": [
+            340493,
+            338876,
+            340452,
+            338949,
+            338596
+          ]
+        },
+        {
+          "draft_issue": 342216,
+          "expected_issue": 301414,
+          "rank": 3,
+          "top_five": [
+            338876,
+            306017,
+            301414,
+            324809,
+            288094
+          ]
+        },
+        {
+          "draft_issue": 342447,
+          "expected_issue": 338194,
+          "rank": 1,
+          "top_five": [
+            338194,
+            331823,
+            331807,
+            335780,
+            325618
+          ]
+        },
+        {
+          "draft_issue": 342533,
+          "expected_issue": 323131,
+          "rank": 1,
+          "top_five": [
+            323131,
+            331852,
+            331807,
+            335663,
+            331811
+          ]
+        },
+        {
+          "draft_issue": 342804,
+          "expected_issue": 300659,
+          "rank": 1,
+          "top_five": [
+            300659,
+            335644,
+            191094,
+            339097,
+            328684
+          ]
+        },
+        {
+          "draft_issue": 343471,
+          "expected_issue": 333447,
+          "rank": 3,
+          "top_five": [
+            324809,
+            340736,
+            333447,
+            343272,
+            288094
+          ]
+        },
+        {
+          "draft_issue": 343482,
+          "expected_issue": 313703,
+          "rank": 1,
+          "top_five": [
+            313703,
+            339207,
+            328684,
+            343471,
+            337517
+          ]
+        },
+        {
+          "draft_issue": 343851,
+          "expected_issue": 337517,
+          "rank": 1,
+          "top_five": [
+            337517,
+            343336,
+            288094,
+            331852,
+            313703
+          ]
+        },
+        {
+          "draft_issue": 344186,
+          "expected_issue": 344178,
+          "rank": 3,
+          "top_five": [
+            338876,
+            340736,
+            344178,
+            338596,
+            340452
+          ]
+        },
+        {
+          "draft_issue": 344212,
+          "expected_issue": 337420,
+          "rank": 1,
+          "top_five": [
+            337420,
+            335731,
+            332051,
+            333447,
+            335752
+          ]
+        },
+        {
+          "draft_issue": 344451,
+          "expected_issue": 339363,
+          "rank": null,
+          "top_five": [
+            331852,
+            300659,
+            246105,
+            332082,
+            331807
+          ]
+        },
+        {
+          "draft_issue": 344550,
+          "expected_issue": 342470,
+          "rank": 1,
+          "top_five": [
+            342470,
+            338596,
+            331807,
+            338876,
+            343108
+          ]
+        },
+        {
+          "draft_issue": 344553,
+          "expected_issue": 343406,
+          "rank": 1,
+          "top_five": [
+            343406,
+            328684,
+            335752,
+            339219,
+            335755
+          ]
+        },
+        {
+          "draft_issue": 344576,
+          "expected_issue": 338949,
+          "rank": 2,
+          "top_five": [
+            342582,
+            338949,
+            343227,
+            332085,
+            296469
+          ]
+        },
+        {
+          "draft_issue": 344694,
+          "expected_issue": 316604,
+          "rank": 1,
+          "top_five": [
+            316604,
+            343250,
+            328684,
+            330391,
+            339097
+          ]
+        },
+        {
+          "draft_issue": 344887,
+          "expected_issue": 242428,
+          "rank": null,
+          "top_five": [
+            324809,
+            332057,
+            339207,
+            301414,
+            343336
+          ]
+        },
+        {
+          "draft_issue": 345100,
+          "expected_issue": 191094,
+          "rank": null,
+          "top_five": [
+            341980,
+            339347,
+            340452,
+            338095,
+            344186
+          ]
+        },
+        {
+          "draft_issue": 345180,
+          "expected_issue": 344969,
+          "rank": null,
+          "top_five": [
+            333447,
+            337933,
+            331967,
+            338876,
+            343176
+          ]
+        },
+        {
+          "draft_issue": 345554,
+          "expected_issue": 246105,
+          "rank": 2,
+          "top_five": [
+            343106,
+            246105,
+            323131,
+            335738,
+            331937
+          ]
+        },
+        {
+          "draft_issue": 345815,
+          "expected_issue": 344973,
+          "rank": null,
+          "top_five": [
+            331807,
+            342764,
+            339305,
+            343108,
+            339103
+          ]
+        },
+        {
+          "draft_issue": 345994,
+          "expected_issue": 328684,
+          "rank": 1,
+          "top_five": [
+            328684,
+            343336,
+            344553,
+            339097,
+            338949
+          ]
+        },
+        {
+          "draft_issue": 346027,
+          "expected_issue": 346023,
+          "rank": null,
+          "top_five": [
+            333447,
+            343471,
+            340736,
+            345180,
+            346020
+          ]
+        },
+        {
+          "draft_issue": 346175,
+          "expected_issue": 305853,
+          "rank": 1,
+          "top_five": [
+            305853,
+            333153,
+            339055,
+            339228,
+            331980
+          ]
+        },
+        {
+          "draft_issue": 346219,
+          "expected_issue": 342764,
+          "rank": 5,
+          "top_five": [
+            331769,
+            333447,
+            332020,
+            332051,
+            342764
+          ]
+        },
+        {
+          "draft_issue": 346260,
+          "expected_issue": 341514,
+          "rank": 2,
+          "top_five": [
+            331807,
+            341514,
+            288094,
+            325618,
+            324809
+          ]
+        },
+        {
+          "draft_issue": 346325,
+          "expected_issue": 345857,
+          "rank": 2,
+          "top_five": [
+            288094,
+            345857,
+            343336,
+            331852,
+            339219
+          ]
+        },
+        {
+          "draft_issue": 346349,
+          "expected_issue": 345575,
+          "rank": 3,
+          "top_five": [
+            345857,
+            331852,
+            345575,
+            346325,
+            343471
+          ]
+        },
+        {
+          "draft_issue": 346491,
+          "expected_issue": 346473,
+          "rank": 1,
+          "top_five": [
+            346473,
+            338876,
+            344186,
+            340736,
+            338596
+          ]
+        },
+        {
+          "draft_issue": 346590,
+          "expected_issue": 346579,
+          "rank": 1,
+          "top_five": [
+            346579,
+            313703,
+            335731,
+            335612,
+            343272
+          ]
+        },
+        {
+          "draft_issue": 346630,
+          "expected_issue": 288094,
+          "rank": null,
+          "top_five": [
+            332082,
+            335731,
+            339219,
+            340707,
+            340489
+          ]
+        },
+        {
+          "draft_issue": 346786,
+          "expected_issue": 346020,
+          "rank": 3,
+          "top_five": [
+            328684,
+            345180,
+            346020,
+            346023,
+            339228
+          ]
+        },
+        {
+          "draft_issue": 346916,
+          "expected_issue": 343839,
+          "rank": 1,
+          "top_five": [
+            343839,
+            344973,
+            346473,
+            346491,
+            331823
+          ]
+        },
+        {
+          "draft_issue": 346941,
+          "expected_issue": 304713,
+          "rank": 1,
+          "top_five": [
+            304713,
+            343201,
+            342919,
+            346490,
+            335623
+          ]
+        },
+        {
+          "draft_issue": 346962,
+          "expected_issue": 346490,
+          "rank": 1,
+          "top_five": [
+            346490,
+            343406,
+            344973,
+            333153,
+            340493
+          ]
+        },
+        {
+          "draft_issue": 347255,
+          "expected_issue": 346240,
+          "rank": 2,
+          "top_five": [
+            338095,
+            346240,
+            340983,
+            342582,
+            296469
+          ]
+        },
+        {
+          "draft_issue": 347328,
+          "expected_issue": 338433,
+          "rank": 1,
+          "top_five": [
+            338433,
+            335677,
+            346027,
+            339305,
+            343176
+          ]
+        },
+        {
+          "draft_issue": 347407,
+          "expected_issue": 346242,
+          "rank": 2,
+          "top_five": [
+            343250,
+            346242,
+            335719,
+            344576,
+            338949
+          ]
+        },
+        {
+          "draft_issue": 347496,
+          "expected_issue": 342582,
+          "rank": null,
+          "top_five": [
+            346962,
+            346490,
+            338876,
+            343406,
+            344186
+          ]
+        },
+        {
+          "draft_issue": 347541,
+          "expected_issue": 338530,
+          "rank": 1,
+          "top_five": [
+            338530,
+            331979,
+            343232,
+            332070,
+            335740
+          ]
+        },
+        {
+          "draft_issue": 347579,
+          "expected_issue": 342919,
+          "rank": 1,
+          "top_five": [
+            342919,
+            335663,
+            323131,
+            343362,
+            343201
+          ]
+        },
+        {
+          "draft_issue": 347788,
+          "expected_issue": 290290,
+          "rank": 1,
+          "top_five": [
+            290290,
+            330391,
+            343250,
+            332020,
+            338978
+          ]
+        },
+        {
+          "draft_issue": 348078,
+          "expected_issue": 347909,
+          "rank": 2,
+          "top_five": [
+            340489,
+            347909,
+            346962,
+            343406,
+            332051
+          ]
+        },
+        {
+          "draft_issue": 348138,
+          "expected_issue": 335780,
+          "rank": null,
+          "top_five": [
+            340452,
+            344576,
+            343419,
+            342582,
+            344186
+          ]
+        },
+        {
+          "draft_issue": 348480,
+          "expected_issue": 340983,
+          "rank": null,
+          "top_five": [
+            339228,
+            338949,
+            324809,
+            288094,
+            342582
+          ]
+        },
+        {
+          "draft_issue": 348545,
+          "expected_issue": 345158,
+          "rank": 1,
+          "top_five": [
+            345158,
+            296469,
+            346490,
+            346962,
+            344576
+          ]
+        }
+      ],
+      "no_match_cases": [
+        {
+          "draft": "Braille display loses Explorer focus after switching to a renamed workspace folder",
+          "top_three": [
+            343316,
+            335672,
+            339092
+          ]
+        },
+        {
+          "draft": "Notebook output PDF export drops generated figure captions after cell reordering",
+          "top_three": [
+            339103,
+            346473,
+            338790
+          ]
+        },
+        {
+          "draft": "Emmet wraps a multiline SVG attribute in the wrong indentation when using tabs",
+          "top_three": [
+            331937,
+            331914,
+            331979
+          ]
+        },
+        {
+          "draft": "Git graph keyboard selection jumps past lightweight tags after collapsing a branch lane",
+          "top_three": [
+            246105,
+            339256,
+            344212
+          ]
+        },
+        {
+          "draft": "Sticky scroll keeps the wrong interface name after folding a TypeScript namespace",
+          "top_three": [
+            343362,
+            347496,
+            343176
+          ]
+        },
+        {
+          "draft": "The task picker drops Cancelled status when switching between two workspace folders",
+          "top_three": [
+            335672,
+            335752,
+            339347
+          ]
+        },
+        {
+          "draft": "Remote serial tunnel prompts for a missing certificate after picking a saved host profile",
+          "top_three": [
+            331909,
+            333447,
+            346027
+          ]
+        },
+        {
+          "draft": "Markdown preview repeats a table caption after toggling side-by-side preview twice",
+          "top_three": [
+            342919,
+            347579,
+            347541
+          ]
+        },
+        {
+          "draft": "Diff editor line wrapping offsets breadcrumbs in an inline YAML merge conflict",
+          "top_three": [
+            343106,
+            335701,
+            246105
+          ]
+        },
+        {
+          "draft": "Outline tree keyboard navigation skips enum members after filtering generated symbols",
+          "top_three": [
+            343176,
+            304713,
+            342919
+          ]
+        },
+        {
+          "draft": "Extension profile export sorts keybinding chords by the second key instead of the first",
+          "top_three": [
+            339103,
+            343316,
+            346916
+          ]
+        },
+        {
+          "draft": "Problems panel announces warning counts twice when a linked task stops",
+          "top_three": [
+            339076,
+            335623,
+            332082
+          ]
+        },
+        {
+          "draft": "Search results show an outdated reveal range after undoing a file rename in Explorer",
+          "top_three": [
+            343201,
+            346020,
+            345857
+          ]
+        },
+        {
+          "draft": "Terminal command history renders East Asian full-width characters as separate columns after reconnect",
+          "top_three": [
+            335619,
+            331884,
+            335655
+          ]
+        },
+        {
+          "draft": "Settings editor copies the internal setting ID when copying an enum option label",
+          "top_three": [
+            191094,
+            343250,
+            339092
+          ]
+        },
+        {
+          "draft": "Screen reader reads deleted Jupyter notebook cell tags after a cell is moved",
+          "top_three": [
+            343106,
+            331853,
+            339311
+          ]
+        },
+        {
+          "draft": "Chat attachment picker truncates a workspace-relative filename containing combining marks",
+          "top_three": [
+            344553,
+            339228,
+            328684
+          ]
+        },
+        {
+          "draft": "Copilot chat loses keyboard focus when dismissing an unopened attachment preview with Escape",
+          "top_three": [
+            337517,
+            324809,
+            288094
+          ]
+        },
+        {
+          "draft": "Chat response copy omits literal tab characters from an indented plain-text example",
+          "top_three": [
+            348480,
+            339148,
+            335614
+          ]
+        },
+        {
+          "draft": "Chat transcript export duplicates the heading after collapsing a quoted code block",
+          "top_three": [
+            346260,
+            344186,
+            339103
+          ]
+        }
+      ]
+    }
+  }
+}

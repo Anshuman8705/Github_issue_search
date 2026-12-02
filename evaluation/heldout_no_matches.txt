@@ -1,0 +1,20 @@
+Braille display loses Explorer focus after switching to a renamed workspace folder
+Notebook output PDF export drops generated figure captions after cell reordering
+Emmet wraps a multiline SVG attribute in the wrong indentation when using tabs
+Git graph keyboard selection jumps past lightweight tags after collapsing a branch lane
+Sticky scroll keeps the wrong interface name after folding a TypeScript namespace
+The task picker drops Cancelled status when switching between two workspace folders
+Remote serial tunnel prompts for a missing certificate after picking a saved host profile
+Markdown preview repeats a table caption after toggling side-by-side preview twice
+Diff editor line wrapping offsets breadcrumbs in an inline YAML merge conflict
+Outline tree keyboard navigation skips enum members after filtering generated symbols
+Extension profile export sorts keybinding chords by the second key instead of the first
+Problems panel announces warning counts twice when a linked task stops
+Search results show an outdated reveal range after undoing a file rename in Explorer
+Terminal command history renders East Asian full-width characters as separate columns after reconnect
+Settings editor copies the internal setting ID when copying an enum option label
+Screen reader reads deleted Jupyter notebook cell tags after a cell is moved
+Chat attachment picker truncates a workspace-relative filename containing combining marks
+Copilot chat loses keyboard focus when dismissing an unopened attachment preview with Escape
+Chat response copy omits literal tab characters from an indented plain-text example
+Chat transcript export duplicates the heading after collapsing a quoted code block

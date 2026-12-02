@@ -1,4 +1,4 @@
-"""Compare three ranking methods on the immutable pilot snapshot."""
+"""Compare three ranking methods on a frozen corpus and labeled queries."""
 
 import hashlib
 import math
@@ -21,6 +21,10 @@ PAIRS = ROOT / "evaluation" / "pilot_pairs.csv"
 NO_MATCHES = ROOT / "evaluation" / "pilot_no_matches.txt"
 
 
+def _input_digest(path):
+    return hashlib.sha256(path.read_text(encoding="utf-8").encode("utf-8")).hexdigest()
+
+
 def benchmark(connection, snapshot=SNAPSHOT, pairs=PAIRS, no_matches=NO_MATCHES):
     encoder = get_encoder(model_directory())
     encoder(["Warm up the local model."])
@@ -36,7 +40,9 @@ def benchmark(connection, snapshot=SNAPSHOT, pairs=PAIRS, no_matches=NO_MATCHES)
         connection.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(schema))
     return {
         "corpus": snapshot.name,
-        "corpus_sha256": hashlib.sha256(snapshot.read_bytes()).hexdigest(),
+        "corpus_sha256": _input_digest(snapshot),
+        "pairs_sha256": _input_digest(pairs),
+        "no_matches_sha256": _input_digest(no_matches),
         "issues": count,
         "model_revision": MODEL_REVISION,
         "ranking_version": RANKING_VERSION,
@@ -50,7 +56,7 @@ def _measure(connection, encoder, pairs_path, no_matches_path):
                  if line.strip()]
     cases = defaultdict(list)
     durations = defaultdict(list)
-    found_negatives = defaultdict(int)
+    no_match_cases = defaultdict(list)
 
     for duplicate, original in pairs:
         title, filed = get_pilot_draft(connection, duplicate, original)
@@ -71,7 +77,10 @@ def _measure(connection, encoder, pairs_path, no_matches_path):
             start = perf_counter()
             results = retrieve(connection, draft, method=method, encoder=encoder)
             durations[method].append((perf_counter() - start) * 1000)
-            found_negatives[method] += bool(results)
+            no_match_cases[method].append({
+                "draft": draft,
+                "top_three": [item["issue_number"] for item in results],
+            })
 
     stats = {}
     for method in METHODS:
@@ -83,8 +92,9 @@ def _measure(connection, encoder, pairs_path, no_matches_path):
             "positive_queries": len(pairs),
             "mean_reciprocal_rank_at_5": round(sum(1 / rank for rank in ranks) / len(pairs), 4),
             "no_match_queries": len(negatives),
-            "no_match_queries_with_suggestions": found_negatives[method],
+            "no_match_queries_with_suggestions": sum(bool(case["top_three"]) for case in no_match_cases[method]),
             "p95_retrieval_ms": round(times[math.ceil(0.95 * len(times)) - 1], 2),
             "cases": cases[method],
+            "no_match_cases": no_match_cases[method],
         }
     return stats

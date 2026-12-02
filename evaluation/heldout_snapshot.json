@@ -1,0 +1,1546 @@
+{
+  "repository": "microsoft/vscode",
+  "fetched_at": "2026-12-02T12:55:29+00:00",
+  "issues": [
+    {
+      "issue_number": 55044,
+      "title": "Allow syntax colouring in parameters for SignatureHelp",
+      "body": "",
+      "state": "open",
+      "created_at": "2018-07-25T11:16:45Z"
+    },
+    {
+      "issue_number": 191094,
+      "title": "International settings in VS Code",
+      "body": "",
+      "state": "open",
+      "created_at": "2023-08-23T15:56:05Z"
+    },
+    {
+      "issue_number": 242428,
+      "title": "Finalize the VS Code Speech API",
+      "body": "",
+      "state": "open",
+      "created_at": "2025-03-02T21:03:36Z"
+    },
+    {
+      "issue_number": 246105,
+      "title": "Inline git blame is rendered before code when deleting a line",
+      "body": "",
+      "state": "open",
+      "created_at": "2025-04-09T13:30:03Z"
+    },
+    {
+      "issue_number": 255613,
+      "title": "How many times do I have to reject a suggestion before it stops suggesting it in exactly the same place?",
+      "body": "",
+      "state": "open",
+      "created_at": "2025-07-13T04:42:41Z"
+    },
+    {
+      "issue_number": 279209,
+      "title": "Outdated documentation on C# Unity 6",
+      "body": "",
+      "state": "open",
+      "created_at": "2025-11-24T18:11:55Z"
+    },
+    {
+      "issue_number": 288094,
+      "title": "When Copilot Chat Errors, it should RETRY instead of haltung",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-01-15T15:26:58Z"
+    },
+    {
+      "issue_number": 290290,
+      "title": "Agent Skill: Allow users to enable/disable specific skills",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-01-25T20:11:45Z"
+    },
+    {
+      "issue_number": 296469,
+      "title": "Dynamic Cross-Model Agent Delegation in Copilot: Let one LLM (e.g. Claude Opus) intelligently call sub-agents on other models (Gemini, GPT, etc.)",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-02-20T08:57:03Z"
+    },
+    {
+      "issue_number": 300659,
+      "title": "[Bug] Garbled text appears in the right-click context menu after update",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-03-11T04:57:46Z"
+    },
+    {
+      "issue_number": 301414,
+      "title": "Shared Copilot Chat history across multiple workspaces/projects",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-03-13T07:33:30Z"
+    },
+    {
+      "issue_number": 304713,
+      "title": "View References as Tree",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-03-25T10:35:34Z"
+    },
+    {
+      "issue_number": 305853,
+      "title": "Expose `chatSessionResource` to `LanguageModelChatProvider.provideLanguageModelChatResponse()`",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-03-27T22:47:16Z"
+    },
+    {
+      "issue_number": 306017,
+      "title": "Copilot does not realize it's in ask mode",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-03-28T20:53:50Z"
+    },
+    {
+      "issue_number": 313703,
+      "title": "Opening a chat session can silently dirty editor buffers and cause data loss",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-05-01T10:21:14Z"
+    },
+    {
+      "issue_number": 316604,
+      "title": "Copilot VSCode Agents - not displaying submodule changes",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-05-15T12:22:19Z"
+    },
+    {
+      "issue_number": 323131,
+      "title": "Markdown Paste - Cannot read properties of undefined (reading 'line')",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-06-26T13:37:12Z"
+    },
+    {
+      "issue_number": 324809,
+      "title": "Copilot Chat leaks the window renderer to OOM (-536870904) on idle Remote-SSH; disabling Copilot Chat is a confirmed fix (1.127.0)",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-07-07T18:30:44Z"
+    },
+    {
+      "issue_number": 325618,
+      "title": "Regression: Copilot Chat MCP fails on Dataverse server due to strict tool schema validation (array parameter missing items)",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-07-13T14:00:16Z"
+    },
+    {
+      "issue_number": 328684,
+      "title": "[Bug]\"Add File to Chat\" silently does nothing in the Agents Window",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-08-03T09:37:39Z"
+    },
+    {
+      "issue_number": 329209,
+      "title": "Support cron-like scheduling syntax for automations",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-08-05T17:06:04Z"
+    },
+    {
+      "issue_number": 330391,
+      "title": "Agents Window: Skills from custom folder are not available",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-08-12T06:22:40Z"
+    },
+    {
+      "issue_number": 331765,
+      "title": "Can't Navigate Back from Parent Folder in Dev Container",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-08-20T08:34:59Z"
+    },
+    {
+      "issue_number": 331769,
+      "title": "Agents window incorrectly parses SSH config",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-08-20T09:41:51Z"
+    },
+    {
+      "issue_number": 331807,
+      "title": "[Error] [GitHub.copilot-chat] unhandlederror-Failed with status 400 and body: {\"code\":\"invalid_argument\",\"msg\":\"source too short (...",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-08-20T15:07:19Z"
+    },
+    {
+      "issue_number": 331811,
+      "title": "[Error] unhandlederror-TreeError [SCM History Tree] Unknown compressed tree node",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-08-20T15:26:27Z"
+    },
+    {
+      "issue_number": 331823,
+      "title": "Copilot `fetch failed` to send `google` apikey and to download `claud SDK`",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-08-20T15:51:31Z"
+    },
+    {
+      "issue_number": 331852,
+      "title": "[regression] Paste in chat changed functionality; now unusable; regresses months of fixes",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-08-20T18:19:38Z"
+    },
+    {
+      "issue_number": 331853,
+      "title": "Unbounded concurrent reads in prompt discovery exhaust file handles (EMFILE) and hang the window",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-08-20T18:26:53Z"
+    },
+    {
+      "issue_number": 331879,
+      "title": "Reveal (comments) when connected to a remote agent host fails",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-08-20T22:09:19Z"
+    },
+    {
+      "issue_number": 331884,
+      "title": "Agents: Show All Terminals does not reveal hosted terminals when the panel is hidden",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-08-20T23:14:06Z"
+    },
+    {
+      "issue_number": 331889,
+      "title": "AgentHostPty is not disposed after terminal shutdown",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-08-21T00:05:17Z"
+    },
+    {
+      "issue_number": 331904,
+      "title": "`task` tool model override rejects BYOK models with \"Model '...' is not available\"",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-08-21T05:17:32Z"
+    },
+    {
+      "issue_number": 331909,
+      "title": "Integrated Browser intermittently drops initial localhost navigation in Remote Tunnel after idle",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-08-21T06:38:08Z"
+    },
+    {
+      "issue_number": 331914,
+      "title": "tabGroups: background tab reported as activeTab after iconPath/title change — stale isActive in cached tab DTO",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-08-21T07:41:22Z"
+    },
+    {
+      "issue_number": 331937,
+      "title": "Multi‑line JSX attributes are not vertically aligned",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-08-21T11:05:10Z"
+    },
+    {
+      "issue_number": 331967,
+      "title": "Clicking diff pills in folderless chats don't work",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-08-21T13:12:33Z"
+    },
+    {
+      "issue_number": 331979,
+      "title": "Alt-Tab away and back leaves a tab's Close button stuck showing \"Close Other Editors\"",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-08-21T14:50:27Z"
+    },
+    {
+      "issue_number": 331980,
+      "title": "[Error] unhandlederror-Cannot read properties of undefined (reading 'id')",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-08-21T14:51:44Z"
+    },
+    {
+      "issue_number": 331988,
+      "title": "Agents Window: style prompt timeline flyout scrollbar",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-08-21T15:42:48Z"
+    },
+    {
+      "issue_number": 332020,
+      "title": "Opening the Agents window briefly revokes shared Agent Host authentication",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-08-21T19:15:13Z"
+    },
+    {
+      "issue_number": 332051,
+      "title": "Agents window: New Session composer snaps back to harness with models on startup",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-08-21T22:00:04Z"
+    },
+    {
+      "issue_number": 332057,
+      "title": "Multi-chat input boxes are differently sized",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-08-21T22:39:35Z"
+    },
+    {
+      "issue_number": 332070,
+      "title": "The tab close button remains stuck in the 'Close Others' state even without pressing Alt.",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-08-22T01:19:24Z"
+    },
+    {
+      "issue_number": 332072,
+      "title": "Same-name user/workspace MCP collision leaves stopped server inoperable until server ID is renamed",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-08-22T01:31:02Z"
+    },
+    {
+      "issue_number": 332082,
+      "title": "UI/UX ISSUE. STOP SHOVING A BRIGHT BLUE \"UPDATE\" COLOR THAT IMMEDIATELY TERMINATES MY AGENT THAT HAS BEEN WORKING FOR 90 MINUTES UP THE USERS EYEHOLE",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-08-22T03:46:47Z"
+    },
+    {
+      "issue_number": 332085,
+      "title": "Copilot Harness: BYOK custom-endpoint model not selectable for Remote Scenarios (WSL, Dev Containers, SSH etc)",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-08-22T04:01:24Z"
+    },
+    {
+      "issue_number": 333153,
+      "title": "Agent Debug Logs resolves Agent Host ID instead of Copilot SDK conversation ID",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-08-28T12:37:18Z"
+    },
+    {
+      "issue_number": 333447,
+      "title": "Remote-SSH: Agent Session changed-file diff opens working-tree side as local Windows path, not vscode-remote:// URI",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-08-31T01:23:15Z"
+    },
+    {
+      "issue_number": 335320,
+      "title": "Using /btw opens a split chat instead of the subchat treatment",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-09-09T18:14:08Z"
+    },
+    {
+      "issue_number": 335612,
+      "title": "Automatic session cleanup can archive or delete using stale eligibility after a GitHub refresh",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-11T02:17:00Z"
+    },
+    {
+      "issue_number": 335614,
+      "title": "Chat pet clearance appears inside the final response",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-11T02:47:34Z"
+    },
+    {
+      "issue_number": 335619,
+      "title": "Terminal is blank",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-09-11T04:10:45Z"
+    },
+    {
+      "issue_number": 335623,
+      "title": "Copilot SDK tool telemetry: result_token_count missing on successful tool calls",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-11T05:04:00Z"
+    },
+    {
+      "issue_number": 335638,
+      "title": "Show model info while subagent is still running",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-11T07:36:06Z"
+    },
+    {
+      "issue_number": 335644,
+      "title": "I didn't see a nudge in the UI, only an entry in the context menu",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-11T08:11:11Z"
+    },
+    {
+      "issue_number": 335650,
+      "title": "Dev Container submenu: Focus border overlaps with text",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-11T08:54:33Z"
+    },
+    {
+      "issue_number": 335655,
+      "title": "Character alignment is somehow off",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-11T09:17:34Z"
+    },
+    {
+      "issue_number": 335661,
+      "title": "Dev Container session creation lacks visible progress",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-11T09:30:32Z"
+    },
+    {
+      "issue_number": 335663,
+      "title": "Markdown: escaped `\\$` opens an inline math span and hides highlighting until the next `$`",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-11T09:36:11Z"
+    },
+    {
+      "issue_number": 335668,
+      "title": "Automations are disabled by default when imported",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-09-11T09:44:37Z"
+    },
+    {
+      "issue_number": 335672,
+      "title": "Folder picker resurfaces deleted folder",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-11T09:49:07Z"
+    },
+    {
+      "issue_number": 335675,
+      "title": "Automations overflow menu hover should be just \"More Actions...\"",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-11T10:01:29Z"
+    },
+    {
+      "issue_number": 335677,
+      "title": "Work from Repository: Early pasting into repo picker does not show Clone from URL",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-11T10:09:10Z"
+    },
+    {
+      "issue_number": 335688,
+      "title": "/btw message is too transparent",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-11T10:26:18Z"
+    },
+    {
+      "issue_number": 335690,
+      "title": "chat customization dialog: flickering on migrate",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-11T10:38:13Z"
+    },
+    {
+      "issue_number": 335701,
+      "title": "Multi diff editor: Empty spaces appear",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-09-11T11:57:19Z"
+    },
+    {
+      "issue_number": 335718,
+      "title": "Chat customizations: Migrate MCP doesn't show up in dev container",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-11T13:28:59Z"
+    },
+    {
+      "issue_number": 335719,
+      "title": "Multi-diff editor retains disposed row DOM across input changes",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-09-11T13:32:42Z"
+    },
+    {
+      "issue_number": 335720,
+      "title": "Multi-diff model teardown re-enters binding disposal and throws",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-11T13:32:42Z"
+    },
+    {
+      "issue_number": 335731,
+      "title": "Restart to Update prompts once per window for active agent sessions",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-09-11T13:59:23Z"
+    },
+    {
+      "issue_number": 335738,
+      "title": "Add Feedback gutter button width grows with line-number digits",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-11T14:34:55Z"
+    },
+    {
+      "issue_number": 335740,
+      "title": "Fork conversation tooltip is not centered on the fork button",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-11T14:45:57Z"
+    },
+    {
+      "issue_number": 335752,
+      "title": "Agents: Keep new-session input stable while switching workspaces",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-11T15:25:37Z"
+    },
+    {
+      "issue_number": 335755,
+      "title": "Testing: Agent host dev container sessions cannot run terminal commands with sandboxing enabled",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-11T15:41:56Z"
+    },
+    {
+      "issue_number": 335774,
+      "title": "Inline suggestions (ghost text) never trigger for documents from third-party FileSystemProvider schemes (e.g. Code for IBM i \"member:\" scheme)",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-09-11T16:05:28Z"
+    },
+    {
+      "issue_number": 335780,
+      "title": "Fireworks agent requests fail on unsupported CoT metadata",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-11T16:19:38Z"
+    },
+    {
+      "issue_number": 336061,
+      "title": "Ask mode allowed edit-intent loop (non-productive retries) causing excessive token usage",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-13T19:29:06Z"
+    },
+    {
+      "issue_number": 336085,
+      "title": "github copilot repeatedly suggest same edit that I rejected",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-14T01:07:15Z"
+    },
+    {
+      "issue_number": 337420,
+      "title": "Agents window hangs with thousands of binary text models and a stale origin/HEAD base branch",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-09-23T06:35:33Z"
+    },
+    {
+      "issue_number": 337517,
+      "title": "Copilot Chat does not dismiss previous question carousel when prompts are edited",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-09-23T18:29:54Z"
+    },
+    {
+      "issue_number": 337582,
+      "title": "Show /btw chats as children of their main session in the Sessions tree",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-23T23:24:31Z"
+    },
+    {
+      "issue_number": 337933,
+      "title": "Copilot inline suggestions not working with files opened in virtual filesystem",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-25T10:25:26Z"
+    },
+    {
+      "issue_number": 338095,
+      "title": "Let primary AI agents delegate routine work to local models",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-26T02:03:55Z"
+    },
+    {
+      "issue_number": 338194,
+      "title": "\"Signature verification failed with 'UnknownError' error\" when installing any extension",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-09-27T12:32:21Z"
+    },
+    {
+      "issue_number": 338433,
+      "title": "This repo is missing a LICENSE file",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-09-28T16:00:48Z"
+    },
+    {
+      "issue_number": 338530,
+      "title": "macOS 27: Window controls overlap side panel and New Session controls",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-09-28T20:30:28Z"
+    },
+    {
+      "issue_number": 338596,
+      "title": "GitHub Copilot Authentication Loop and \"Bad Credentials\" Error in VS Code",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-09-29T01:46:23Z"
+    },
+    {
+      "issue_number": 338790,
+      "title": "Run Python File is giving 4s delay in output, after first run on same terminal.",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-09-29T21:56:35Z"
+    },
+    {
+      "issue_number": 338876,
+      "title": "VS Code / GitHub Copilot Chat’s Copilot CLI harness integration",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-30T09:36:10Z"
+    },
+    {
+      "issue_number": 338949,
+      "title": "Custom agent model pin is overridden by the model selected in Copilot chat or the GitHub cloud window",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-30T17:42:44Z"
+    },
+    {
+      "issue_number": 338978,
+      "title": "Agents: support additional skill folders",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-09-30T20:17:27Z"
+    },
+    {
+      "issue_number": 339036,
+      "title": "Regression - VS Code Secondary Sidebar Plugin Drop-down",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-01T01:55:42Z"
+    },
+    {
+      "issue_number": 339055,
+      "title": "Custom models on Copilot Chat from Azure are not using Entra ID",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-01T06:57:19Z"
+    },
+    {
+      "issue_number": 339056,
+      "title": "Insiders 1.141.0 .deb: chrome-sandbox lost setuid bit, app aborts with SUID sandbox FATAL on Ubuntu",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-01T07:15:49Z"
+    },
+    {
+      "issue_number": 339076,
+      "title": "Call Stack pause header disappears when continued cleanup removes a newer stopped event",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-01T10:51:38Z"
+    },
+    {
+      "issue_number": 339079,
+      "title": "WebViews that use iframes frequently fail to load in v1.140",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-01T11:08:02Z"
+    },
+    {
+      "issue_number": 339092,
+      "title": "Workspace settings are temporarily unavailable during implicit onLanguage activation after Reload Window",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-01T12:55:57Z"
+    },
+    {
+      "issue_number": 339097,
+      "title": "Agents window: Subagents menu replaces the active chat while subagent pills open to the side",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-01T14:27:18Z"
+    },
+    {
+      "issue_number": 339101,
+      "title": "[Error] unhandlederror-Tool \"selectEnvironment\" already has an implementation.",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-01T14:49:04Z"
+    },
+    {
+      "issue_number": 339102,
+      "title": "[Error] unhandlederror-Tool \"appmod-install-appcat\" was not contributed.",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-01T14:49:04Z"
+    },
+    {
+      "issue_number": 339103,
+      "title": "[Error] [GitHub.copilot-chat] unhandlederror-Export failed with retryable status",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-01T14:53:06Z"
+    },
+    {
+      "issue_number": 339115,
+      "title": "[Error] unhandlederror-Cannot read properties of undefined (reading 'message')",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-01T15:26:03Z"
+    },
+    {
+      "issue_number": 339148,
+      "title": "Dictation intermittently omits word spaces and inserts literal <en-US> tags",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-01T17:44:22Z"
+    },
+    {
+      "issue_number": 339177,
+      "title": "MCP migration picker: clicking a server row or checkbox does not reliably toggle selection",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-01T20:57:23Z"
+    },
+    {
+      "issue_number": 339207,
+      "title": "Timestamp colliding with edited chat input",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-02T00:40:21Z"
+    },
+    {
+      "issue_number": 339219,
+      "title": "Managed OTel policy changes break new chats until the Agent Host restarts",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-02T02:40:16Z"
+    },
+    {
+      "issue_number": 339221,
+      "title": "BackgroundDownload leaves a ~118 MB installer copy in %TEMP% on every failed run (337 copies, 39.8 GB), which fills the disk it is checking for space",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-02T03:20:31Z"
+    },
+    {
+      "issue_number": 339228,
+      "title": "Models from a languageModelChatProviders extension don't appear in the chat model picker in a remote (WSL) window, but do appear under \"Manage Models\"",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-02T04:36:08Z"
+    },
+    {
+      "issue_number": 339256,
+      "title": "Git: Stash messages appear garbled when i18n.logOutputEncoding is set",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-02T09:31:46Z"
+    },
+    {
+      "issue_number": 339276,
+      "title": "A single MCP tool with an incomplete (but JSON-Schema-legal) array parameter blocks registration of every tool from that server",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-02T11:24:46Z"
+    },
+    {
+      "issue_number": 339305,
+      "title": "[Error] unhandlederror-spawn \\node_modules.asar.unpacked\\@vscode\\ripgrep-universal\\bin\\win32-x64\\rg.exe ENOE...",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-02T14:59:15Z"
+    },
+    {
+      "issue_number": 339311,
+      "title": "[Error] unhandlederror-Failed to move 'node_modules' to the recycle bin (Operation was aborted)",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-02T15:37:34Z"
+    },
+    {
+      "issue_number": 339312,
+      "title": "[Error] unhandlederror-Cannot unbind a diff editor template from a different item",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-02T15:37:51Z"
+    },
+    {
+      "issue_number": 339313,
+      "title": "[Error] unhandlederror-Cannot read properties of undefined (reading 'dimensions')",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-02T15:38:01Z"
+    },
+    {
+      "issue_number": 339314,
+      "title": "[Error] unhandlederror-Cannot read properties of undefined (reading 'find')",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-02T15:38:01Z"
+    },
+    {
+      "issue_number": 339326,
+      "title": "Agent Host telemetry counts HydraFusion phase chats as subagent launches",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-02T16:37:42Z"
+    },
+    {
+      "issue_number": 339347,
+      "title": "Automations can't switch between remote and local folders",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-02T18:15:56Z"
+    },
+    {
+      "issue_number": 339363,
+      "title": "[Meta] Feedback on granular control over Copilot changes",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-02T18:59:09Z"
+    },
+    {
+      "issue_number": 339781,
+      "title": "Support cron UI to address various scheduling needs",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-05T13:38:36Z"
+    },
+    {
+      "issue_number": 339966,
+      "title": "inline suggestion",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-06T01:50:05Z"
+    },
+    {
+      "issue_number": 340452,
+      "title": "`Copilot` Harness does not work with \"Agent Debug Logs\"; `Local` is great!",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-08T06:52:25Z"
+    },
+    {
+      "issue_number": 340489,
+      "title": "Agent Host retries orphaned Claude sessions forever (sourceUnresolvable), pinning ~170% CPU",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-08T13:07:54Z"
+    },
+    {
+      "issue_number": 340493,
+      "title": "Copilot Agent Host does not appear to respect the selected GitHub account when multiple accounts are signed in",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-08T13:15:26Z"
+    },
+    {
+      "issue_number": 340707,
+      "title": "Agent Host high CPU on macOS with repeated catalog reconciliation retries (sourceUnresolvable)",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-09T11:09:54Z"
+    },
+    {
+      "issue_number": 340736,
+      "title": "VS Code 1.141.0 crashes with OOM when GitHub Copilot Chat is enabled in Remote-SSH",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-09T14:35:52Z"
+    },
+    {
+      "issue_number": 340862,
+      "title": "Python program output becaumes delayed after the first run.",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-10T13:39:46Z"
+    },
+    {
+      "issue_number": 340983,
+      "title": "Agent-host sessions with BYOK models: responses are buffered until completion — no incremental streaming, cancel does not reach the provider",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-12T03:38:50Z"
+    },
+    {
+      "issue_number": 341514,
+      "title": "Claude custom endpoint (Messages API): 400 \"thinking block bound to a different conversation\" mid-turn in long agent tool loops",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-14T10:34:05Z"
+    },
+    {
+      "issue_number": 341980,
+      "title": "vscode.SignatureInformation doesn't allow to format label",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-16T08:39:31Z"
+    },
+    {
+      "issue_number": 342001,
+      "title": "Claude agent harness ignores GitHub Copilot account preference when multiple GitHub accounts are signed in",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-16T10:09:29Z"
+    },
+    {
+      "issue_number": 342216,
+      "title": "Histórico de conversar com copilot",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-16T23:41:20Z"
+    },
+    {
+      "issue_number": 342447,
+      "title": "Extension Signature Verification Failed: Google Antigravity",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-18T23:34:37Z"
+    },
+    {
+      "issue_number": 342470,
+      "title": "Copilot Agent session fails to start on macOS ARM64: runtime.node cannot load libruntime.dylib",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-19T03:35:23Z"
+    },
+    {
+      "issue_number": 342533,
+      "title": "Error in console on paste by keyboard in markdown file",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-19T12:17:19Z"
+    },
+    {
+      "issue_number": 342582,
+      "title": "Copilot harness / GitHub Copilot app: model and reasoning-effort of a selected custom agent are ignored (only applied to subagents)",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-19T15:12:36Z"
+    },
+    {
+      "issue_number": 342764,
+      "title": "Agents ssh error",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-20T00:59:55Z"
+    },
+    {
+      "issue_number": 342804,
+      "title": "Windows 11 context menu \"Open with Code\" shows garbled title on zh-CN systems (code_explorer_command_x64.dll)",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-20T06:34:34Z"
+    },
+    {
+      "issue_number": 342919,
+      "title": "Outline view for Markdown Preview",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-20T16:14:36Z"
+    },
+    {
+      "issue_number": 343106,
+      "title": "Quick diff \"deleted\" gutter marker is drawn between lines 1 and 2 when the first line is deleted",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-21T02:17:13Z"
+    },
+    {
+      "issue_number": 343108,
+      "title": "Multiple MCP servers fail to initialize in VS Code 1.142.0 (HTTP transport errors)",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-21T02:32:59Z"
+    },
+    {
+      "issue_number": 343122,
+      "title": "Automations: Review requested trigger does not run for Copilot review requests",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-21T04:32:34Z"
+    },
+    {
+      "issue_number": 343162,
+      "title": "Agents Window: failed GitHub commit enrichment retries on every artifact update",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-21T08:09:10Z"
+    },
+    {
+      "issue_number": 343163,
+      "title": "Agents Window: PR/review polling continues every minute after persistent 403/404 responses",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-21T08:09:10Z"
+    },
+    {
+      "issue_number": 343168,
+      "title": "Uninstall All can remove a remote dependent but fail to uninstall its local dependency",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-21T08:27:39Z"
+    },
+    {
+      "issue_number": 343176,
+      "title": "Multi-diff file tree skips files while scrolling when a later active diff remains visible",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-21T09:28:30Z"
+    },
+    {
+      "issue_number": 343189,
+      "title": "Main process policy watchers permanently hold 2 of 4 libuv threads on macOS. Slow open() stalls file access in all windows",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-21T10:06:04Z"
+    },
+    {
+      "issue_number": 343201,
+      "title": "Git - View Stash does not show untracked files in folders",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-21T11:06:41Z"
+    },
+    {
+      "issue_number": 343227,
+      "title": "Copilot harness ignores account preference with multiple GitHub accounts: no models listed, Auto seems to use the wrong account",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-21T14:10:25Z"
+    },
+    {
+      "issue_number": 343229,
+      "title": "Composer on new sub chat has broken styling",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-21T14:28:13Z"
+    },
+    {
+      "issue_number": 343232,
+      "title": "Agents window: let worktree cleanup notification buttons share a row when space allows",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-21T14:36:12Z"
+    },
+    {
+      "issue_number": 343245,
+      "title": "Agents new-session composer controls have borders and missing hover feedback with custom backgrounds",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-21T15:49:11Z"
+    },
+    {
+      "issue_number": 343250,
+      "title": "Agents Window and Editor Window see different customizations",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-21T16:02:22Z"
+    },
+    {
+      "issue_number": 343272,
+      "title": "managed settings: remote-ssh sessions no longer appear in the UI/Sessions list",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-21T17:15:17Z"
+    },
+    {
+      "issue_number": 343292,
+      "title": "Windows extension development watcher ignores source edits",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-21T18:12:38Z"
+    },
+    {
+      "issue_number": 343316,
+      "title": "OAuth MCP server calls fail with 401 after adding a workspace folder replaces the extension host; Reload Window restores access",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-21T19:35:18Z"
+    },
+    {
+      "issue_number": 343336,
+      "title": "Agents: /fork from a nested chat with a running turn puts the new chat in the wrong place and shows Working",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-21T20:45:40Z"
+    },
+    {
+      "issue_number": 343362,
+      "title": "Chat Customizations editor: section list loses scroll position when returning from a detail view",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-21T21:54:49Z"
+    },
+    {
+      "issue_number": 343406,
+      "title": "Agent Host: switching to an untitled multi-root workspace sends disposeSession for existing Copilot CLI sessions, permanently deleting them",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-22T02:23:10Z"
+    },
+    {
+      "issue_number": 343419,
+      "title": "Copilot harness: Add Models looks usable in remote windows where BYOK models can't be used",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-22T05:06:34Z"
+    },
+    {
+      "issue_number": 343466,
+      "title": "Inconsistent block padding in the Status (Bottom) Bar",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-22T10:23:00Z"
+    },
+    {
+      "issue_number": 343471,
+      "title": "Cannot Open changes from copilot chat on remote-ssh session",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-22T11:19:51Z"
+    },
+    {
+      "issue_number": 343482,
+      "title": "Reopening a chat session overwrites files with the stored snapshot of edits that were never kept/undone",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-22T12:09:42Z"
+    },
+    {
+      "issue_number": 343489,
+      "title": "Cmd+C copy shortcut freezes",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-22T12:57:22Z"
+    },
+    {
+      "issue_number": 343502,
+      "title": "Agents Window resets This Computer to Cloud after reloading the new session composer",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-22T13:57:23Z"
+    },
+    {
+      "issue_number": 343520,
+      "title": "Copilot harness does not prompt authentication",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-22T14:41:46Z"
+    },
+    {
+      "issue_number": 343530,
+      "title": "Sessions list rows overlap after observing chat details re-enters the tree splice",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-22T14:57:48Z"
+    },
+    {
+      "issue_number": 343839,
+      "title": "Copilot Fails to Upload/Update the Code Index",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-23T16:46:22Z"
+    },
+    {
+      "issue_number": 343851,
+      "title": "Questions remain after resending previous chat, and then stack",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-23T17:19:01Z"
+    },
+    {
+      "issue_number": 344178,
+      "title": "Harness automatically switches to Copilot when the context is reset",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-26T01:38:09Z"
+    },
+    {
+      "issue_number": 344186,
+      "title": "VS Code 1.143 unexpectedly switches harness from Local to Copilot when creating a subsequent chat",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-26T02:28:49Z"
+    },
+    {
+      "issue_number": 344212,
+      "title": "Agents window becomes unresponsive when selecting a zero-change session with a large branch diff",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-26T06:29:13Z"
+    },
+    {
+      "issue_number": 344451,
+      "title": "Accept/Reject of proposed code change is gone in latest update",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-26T22:44:09Z"
+    },
+    {
+      "issue_number": 344550,
+      "title": "GitHub Copilot CLI Server Fails to Start Due to Native Runtime Loading Error on macOS ARM64",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-27T13:07:29Z"
+    },
+    {
+      "issue_number": 344553,
+      "title": "Agent Host: Adding a folder to a multi-root .code-workspace disposes and deletes all loaded/active chat sessions",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-27T13:23:35Z"
+    },
+    {
+      "issue_number": 344576,
+      "title": "Copilot harness: Auto model selection ignores the selected custom agent's model setting",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-27T15:00:15Z"
+    },
+    {
+      "issue_number": 344694,
+      "title": "Support submodules in Agents window",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-28T07:15:30Z"
+    },
+    {
+      "issue_number": 344887,
+      "title": "Let dictation reach chat inputs contributed by extensions (webviews), including over Remote Tunnels",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-29T01:35:31Z"
+    },
+    {
+      "issue_number": 344969,
+      "title": "Allow and Discard don't work as expected",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-29T13:23:41Z"
+    },
+    {
+      "issue_number": 344973,
+      "title": "Agent Host (Copilot harness): stale pending changes cannot be kept or dismissed after the file was edited later (were updated after they were shown)",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-29T13:43:27Z"
+    },
+    {
+      "issue_number": 345100,
+      "title": "Date time locales (format) configuration",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-29T23:59:57Z"
+    },
+    {
+      "issue_number": 345158,
+      "title": "Subagent tools missaligned when its model's tool set differs from the parent's",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-10-30T10:24:57Z"
+    },
+    {
+      "issue_number": 345180,
+      "title": "Copilot working-set filename click uses a local file: URI for WSL files; diff button works — VS Code 1.144.0",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-10-30T13:42:30Z"
+    },
+    {
+      "issue_number": 345554,
+      "title": "Decorations are treated as lines",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-02T11:38:16Z"
+    },
+    {
+      "issue_number": 345575,
+      "title": "Cannot undo changes",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-11-02T15:26:58Z"
+    },
+    {
+      "issue_number": 345815,
+      "title": "Error: RemoteAgentHostProtocol -32011",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-03T13:33:09Z"
+    },
+    {
+      "issue_number": 345857,
+      "title": "Can't \"Keep\" or \"Undo\" chat file changes",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-03T17:13:05Z"
+    },
+    {
+      "issue_number": 345994,
+      "title": "Add File to Chat doesn't work in Agents Window",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-04T07:29:45Z"
+    },
+    {
+      "issue_number": 346020,
+      "title": "Changed-files list shows remote Linux paths with backslashes (Windows client + Remote)",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-04T10:23:01Z"
+    },
+    {
+      "issue_number": 346023,
+      "title": "Broken file links in chat \"modified files\" with sessions over ssh",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-04T10:38:55Z"
+    },
+    {
+      "issue_number": 346027,
+      "title": "Remote SSH – Clicking changed files in GitHub Copilot opens local files instead of remote ones",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-04T11:13:42Z"
+    },
+    {
+      "issue_number": 346175,
+      "title": "Pass a conversation/session id to LanguageModelChatProvider.provideLanguageModelChatResponse",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-05T03:50:26Z"
+    },
+    {
+      "issue_number": 346219,
+      "title": "Agents window SSH bootstrap fails with a csh login shell: “Illegal variable name”",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-05T10:13:25Z"
+    },
+    {
+      "issue_number": 346240,
+      "title": "Streaming reasoning tokens split into individual \"Thought for 1s\" UI blocks per word",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-05T12:26:12Z"
+    },
+    {
+      "issue_number": 346242,
+      "title": "\"Files changed\" paths are 'wrong' so the editor can't be opened? Breaking the 'Keep' flow of reviewing the agent's edits",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-05T12:39:06Z"
+    },
+    {
+      "issue_number": 346260,
+      "title": "Copilot Chat with Claude Opus 5.5 via Amazon Bedrock fails with 400 \"Invalid signature in thinking block. The block is bound to a different conversation\"",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-05T14:22:33Z"
+    },
+    {
+      "issue_number": 346325,
+      "title": "Error saving changes after forking a chat",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-05T18:19:35Z"
+    },
+    {
+      "issue_number": 346349,
+      "title": "Can't Undo Chat Changes",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-05T19:38:05Z"
+    },
+    {
+      "issue_number": 346473,
+      "title": "Copilot Custom Endpoint output formatting is broken in thinking/reasoning mode after VS Code 1.145.1 update",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-06T07:29:23Z"
+    },
+    {
+      "issue_number": 346490,
+      "title": "Copilot Harness: Undo missing in multi-root workspaces and Agent Host reports \"doesn't support this\" (VS Code 1.145.0)",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-11-06T08:30:33Z"
+    },
+    {
+      "issue_number": 346491,
+      "title": "Copilot Custom Endpoint output formatting is broken in thinking/reasoning mode after VS Code 1.145.1 update",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-06T08:37:33Z"
+    },
+    {
+      "issue_number": 346579,
+      "title": "Sessions list stays empty after a window opens (1.145.2) until Refresh is pressed",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-11-06T16:42:39Z"
+    },
+    {
+      "issue_number": 346590,
+      "title": "Sessions list stays empty after a window opens (1.145.2) until Refresh is pressed",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-06T16:55:20Z"
+    },
+    {
+      "issue_number": 346630,
+      "title": "Retry automatically to restart agents (while flagging in the ux that there is an issue)",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-06T18:52:10Z"
+    },
+    {
+      "issue_number": 346786,
+      "title": "Windows/WSL path-conversion bug in the chat file list. WSL paths require /; a path such as folder\\file.c won’t resolve correctly.",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-07T22:07:33Z"
+    },
+    {
+      "issue_number": 346916,
+      "title": "Can't update my codebase semantic Index via GH Copilot extension",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-09T09:49:41Z"
+    },
+    {
+      "issue_number": 346941,
+      "title": "\"References seach results\" is missing a \"view as list/tree\" switch",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-09T10:45:32Z"
+    },
+    {
+      "issue_number": 346962,
+      "title": "Copilot CLI session: Undo on an agent edit fails with \"The agent host doesn't support this\"",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-09T12:06:18Z"
+    },
+    {
+      "issue_number": 347255,
+      "title": "local LMS models: reasoning streams are chopped up",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-10T05:51:56Z"
+    },
+    {
+      "issue_number": 347328,
+      "title": "This repo is missing a LICENSE file",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-10T11:58:14Z"
+    },
+    {
+      "issue_number": 347407,
+      "title": "Change card not being found in editor window when selecting",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-10T18:00:33Z"
+    },
+    {
+      "issue_number": 347496,
+      "title": "Copilot CLI sticky agent unable to unstick without restart of VS Code.",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-10T22:28:08Z"
+    },
+    {
+      "issue_number": 347541,
+      "title": "Side Bar toggle button collides with window control button on macOS",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-11T03:43:56Z"
+    },
+    {
+      "issue_number": 347579,
+      "title": "Outline view clears in Markdown preview.",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-11T09:49:32Z"
+    },
+    {
+      "issue_number": 347788,
+      "title": "Agents window: add enable/disable toggles for skills, like tools",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-12T02:51:15Z"
+    },
+    {
+      "issue_number": 347909,
+      "title": "Claude agent host (1.146): a turn's response is silently dropped when the session is rebuilt twice before the turn, and the chat hangs on \"This is taking a little longer than usual\"",
+      "body": "",
+      "state": "open",
+      "created_at": "2026-11-12T15:02:11Z"
+    },
+    {
+      "issue_number": 348078,
+      "title": "Agent host: Claude session spins forever after rebind, though turn completed",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-13T08:06:09Z"
+    },
+    {
+      "issue_number": 348138,
+      "title": "AI Harness \"Copilot\" not working with Models from \"Local\" harness",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-13T12:37:01Z"
+    },
+    {
+      "issue_number": 348480,
+      "title": "Extension-contributed LanguageModelChatProvider text is buffered until completion in Copilot Agent Chat",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-16T09:24:12Z"
+    },
+    {
+      "issue_number": 348545,
+      "title": "Agent host: sub-agent gets no native write tool when its model's write-tool style differs from the parent's (reproduced with Claude, Gemini, Grok, Kimi vs GPT)",
+      "body": "",
+      "state": "closed",
+      "created_at": "2026-11-16T13:54:46Z"
+    }
+  ]
+}
