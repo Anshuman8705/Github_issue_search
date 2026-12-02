@@ -56,6 +56,7 @@ jobs:
     timeout-minutes: 15
     env:
       COMPOSE_PROJECT_NAME: issue-search-ci
+      ISSUE_SEARCH_RATE_LIMIT_PER_MINUTE: '4'
     steps:
       - uses: actions/checkout@v6
       - name: Validate and build the Compose app
@@ -87,6 +88,9 @@ jobs:
 
           with urlopen(f"{base}/health/ready", timeout=5) as response:
               ready = json.load(response)
+          with urlopen(f"{base}/health/sync", timeout=5) as response:
+              sync = json.load(response)
+          assert sync["status"] == "not_run" and sync["index_version"] == ready["index_version"]
           with urlopen(f"{base}/api/v1/repos", timeout=5) as response:
               assert response.headers["Cache-Control"] == "no-store"
               repo, = json.load(response)["repos"]
@@ -106,7 +110,7 @@ jobs:
               result = json.load(response)
           assert result["index_version"] == ready["index_version"]
           assert result["method"] == "keyword" and result["fallback"] is True
-          assert len(result["results"]) == 3
+          assert 1 <= len(result["results"]) <= 3
           assert 299889 in {row["issue_number"] for row in result["results"]}
           with urlopen(f"{base}/api/v1/issues/299889?index_version={result['index_version']}",
                        timeout=5) as response:
@@ -132,6 +136,22 @@ jobs:
               assert error.code == 404
           else:
               raise AssertionError("Feedback was accepted for an issue outside the results")
+
+          weak = Request(f"{base}/api/v1/search",
+                         data=json.dumps({"repo_slug": repo["slug"], "title": "Markdown preview misrenders footnotes with square brackets"}).encode(),
+                         headers={"Content-Type": "application/json"})
+          with urlopen(weak, timeout=5) as response:
+              assert json.load(response)["results"] == []
+          for _ in range(8):
+              try:
+                  with urlopen(request, timeout=5):
+                      pass
+              except HTTPError as error:
+                  assert error.code == 429 and 1 <= int(error.headers["Retry-After"]) <= 60
+                  assert json.load(error)["error"]["code"] == "search_rate_limited"
+                  break
+          else:
+              raise AssertionError("Search did not enforce its per-minute limit")
           PY
       - name: Print container logs on failure
         if: failure()

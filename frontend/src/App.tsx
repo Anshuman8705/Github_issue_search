@@ -98,7 +98,7 @@ export default function App() {
       setState({ status: 'results', ...results, draft: submitted })
     } catch (error) {
       setState({ status: 'error', draft: submitted,
-        indexing: error instanceof SearchRequestError && error.indexing })
+        reason: error instanceof SearchRequestError ? error.reason : 'unavailable' })
     } finally {
       inFlight.current = false
     }

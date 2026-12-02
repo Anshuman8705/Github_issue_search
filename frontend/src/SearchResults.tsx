@@ -127,9 +127,10 @@ export function SearchResults({ state, headingRef, onRetry, onCompare }: {
   const hasResults = state.status === 'results' && state.issues.length > 0
   let label = 'Related issues'
   if (state.status === 'results') {
-    label = hasResults ? resultCount(state.issues.length) : 'No related issues found'
+    label = hasResults ? resultCount(state.issues.length) : 'No reliable matches found'
   } else if (state.status === 'error') {
-    label = state.indexing ? 'The issue index is not ready yet' : 'Search is temporarily unavailable'
+    label = state.reason === 'indexing' ? 'The issue index is not ready yet'
+      : state.reason === 'rate_limited' ? 'Too many searches' : 'Search is temporarily unavailable'
   }
 
   return (
@@ -167,9 +168,10 @@ export function SearchResults({ state, headingRef, onRetry, onCompare }: {
       {state.status === 'error' && (
         <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 3 }, mt: 2, bgcolor: '#FFF5F1', borderColor: '#E6BBB3' }}>
           <Typography color="text.secondary" sx={{ mb: 1.5 }}>
-            {state.indexing
+            {state.reason === 'indexing'
               ? 'Your draft is still here. Try again once the repository has been indexed.'
-              : 'Your draft is still here. Try the search again in a moment.'}
+              : state.reason === 'rate_limited' ? 'Your draft is still here. Wait up to a minute before retrying.'
+                : 'Your draft is still here. Try the search again in a moment.'}
           </Typography>
           <Button onClick={onRetry} variant="outlined">Retry</Button>
         </Paper>

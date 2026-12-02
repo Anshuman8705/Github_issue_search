@@ -2,6 +2,8 @@
 
 Enter a draft report to find up to three related issues from VS Code. Each result includes the issue number, status, a short passage from the report, and a GitHub link.
 
+![A draft beside the original GitHub issue, with shared wording highlighted](docs/issue-search-demo.jpg)
+
 ## Run the web app
 
 Follow the database and Python setup below through `load-pilot`. In the same PowerShell window, from the project folder, build the frontend with Node.js 22.12 or later and start FastAPI.
@@ -103,6 +105,16 @@ Semantic search found the original of the [SSH bootstrap report](https://github.
 
 The measured run used Python 3.12, PostgreSQL 18.6, and CPU MiniLM on Windows with an AMD Ryzen 7 7730U. Timings measure warm retrieval inside the evaluator. `evaluation/heldout_benchmark.json` records the input hashes, individual ranks, and suggestions for every no-match draft. The results apply to a title-only sample drawn from reports with explicit duplicate links. The live app still defaults to hybrid search and can use issue descriptions.
 
+### Evidence required by web search
+
+The web app shows **No reliable matches found** when none of the candidates meet its evidence rule. A candidate can qualify through strong MiniLM similarity or matching title terms. Keyword fallback uses the title-term rule. A ranked result is a lead you can verify with the comparison view.
+
+On the frozen holdout, the rule reduced hybrid suggestions on authored no-match drafts from 20/20 to 2/20. It also reduced known originals in the top three from 48/60 to 38/60. The hybrid warm retrieval p95 was 52.07 ms. This is a precision and recall trade-off measured on the title-only sample. See `evaluation/heldout_reliable_benchmark.json` for all three methods.
+
+```powershell
+& $python -m app.cli benchmark --reliable-only --snapshot evaluation/heldout_snapshot.json --pairs evaluation/heldout_pairs.csv --no-matches evaluation/heldout_no_matches.txt
+```
+
 ## Refresh and roll back
 
 To keep a native installation up to date, run the sync worker in another terminal with the same `DATABASE_URL`. It checks GitHub immediately, then every 15 minutes by default. Add `--embed` when the local semantic model is available. Each failed sync leaves the current index searchable and is retried at the next interval.
@@ -150,7 +162,9 @@ flowchart LR
     R --> B
 ```
 
-The API exposes `POST /api/v1/search`, `POST /api/v1/feedback`, `GET /api/v1/issues/{issue_number}?index_version=…`, `GET /api/v1/repos`, and `GET /health/live` and `/health/ready`. Readiness reports the active index and whether semantic search is available.
+The API exposes `POST /api/v1/search`, `POST /api/v1/feedback`, `GET /api/v1/issues/{issue_number}?index_version=…`, `GET /api/v1/repos`, and the `/health/live`, `/health/ready`, and `/health/sync` endpoints. Readiness reports the active index and whether semantic search is available. Sync health reports the latest attempt, its outcome and duration timestamps, indexed issue count, and last index update. Search logs include the method and duration without draft text.
+
+Search allows 30 requests per minute per client address by default and returns `429` with `Retry-After` when the limit is reached. Instances share the counters through PostgreSQL. Set `ISSUE_SEARCH_RATE_LIMIT_PER_MINUTE` to tune the limit. Configure Uvicorn's `FORWARDED_ALLOW_IPS` for the specific ingress proxies you trust when running behind a reverse proxy. The app uses the client address resolved by Uvicorn.
 
 ## Run both services in Docker
 
@@ -174,3 +188,17 @@ For the offline demo, stop `sync`, run `docker compose --profile app up -d app` 
 Pass `--build-arg INSTALL_SEMANTIC=true` when building an image that should include CPU inference dependencies. For that runtime, mount the checked model files, set `ISSUE_SEARCH_MODEL_DIR` to the mount, and run `build-embeddings` against the active database.
 
 The **Verify** workflow builds the frontend, tests PostgreSQL and pgvector, and starts a fresh Compose stack to check frontend assets, readiness, search, comparison, and feedback. It runs on pushes and pull requests, and can be started manually from the Actions tab.
+
+## Demo walkthrough
+
+Load the offline pilot using the Compose commands above to reproduce these examples. The hosted demo can use the live index and the **Try an example** action.
+
+1. **Find a match.** Search for `Exporting chat as ZIP fails in a remote session`. Open **Compare with my draft** on a result and use the shared wording to make a duplicate decision. [Example original issue](https://github.com/microsoft/vscode/issues/299889)
+2. **Check a miss.** Search for `Markdown preview misrenders footnotes with square brackets`. The pilot should show **No reliable matches found** and suggest adding details.
+3. **Explain how the ranking was evaluated.** On the held-out SSH bootstrap report, semantic search ranked the linked issue first and hybrid ranked it fifth. Compare the baseline and evidence-rule tables to show how stronger evidence reduces weak suggestions and can also hide genuine duplicates. [SSH bootstrap report](https://github.com/microsoft/vscode/issues/346219)
+
+## Deploy on a private or public host
+
+Use an HTTPS container host with managed PostgreSQL and two processes built from the repository's Dockerfile. Run `python -m app.cli init-db` as a one-off release command. For semantic search, build the image with `INSTALL_SEMANTIC=true`, hydrate the pinned MiniLM files with `python -m app.cli fetch-model`, and make them available to both containers through `ISSUE_SEARCH_MODEL_DIR`.
+
+Start the Dockerfile's default web process on port 8000. Run `python -m app.cli watch --embed` as a separate worker, or schedule `python -m app.cli refresh --embed` as a periodic job. Both processes need the same `DATABASE_URL`. Give `GITHUB_TOKEN` only to the worker. Seed the pilot with `python -m app.cli load-pilot` during an offline setup, or wait for the first live sync. Confirm `/health/ready` returns `200`, then check `/health/sync` for a successful recent refresh before sharing the URL.

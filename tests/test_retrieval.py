@@ -25,7 +25,7 @@ class RetrievalTest(unittest.TestCase):
     def test_fusion_uses_agreement_and_stable_ties(self):
         self.assertEqual(fuse([(2,), (3,)], [(1,), (3,)]), [(3,), (1,), (2,)])
 
-    def test_readiness_requires_the_feedback_migration(self):
+    def test_readiness_requires_the_application_migrations(self):
         dsn = os.environ["DATABASE_URL"]
         name = f"readiness_test_{uuid4().hex}"
         namespace = sql.Identifier(name)
@@ -86,6 +86,12 @@ class RetrievalTest(unittest.TestCase):
             self.assertEqual(build_embeddings(connection, encoder=fake_encoder), 2)
             self.assertEqual(activate_snapshot(connection, original), 2)
             self.assertEqual(build_embeddings(connection, encoder=fake_encoder), 0)
+
+            strong = retrieve(connection, "CSV export crashes", method="keyword", reliable_only=True)
+            self.assertEqual([item["issue_number"] for item in strong], [1])
+            weak = retrieve(connection, "CSV installer crashes while loading settings", method="keyword",
+                            reliable_only=True)
+            self.assertEqual(weak, [])
 
             semantic = retrieve(connection, "Export document", method="semantic",
                                 before="2026-01-15T00:00:00Z", encoder=fake_encoder)

@@ -2,6 +2,7 @@
 
 import logging
 import os
+from hashlib import sha256
 from pathlib import Path
 from time import perf_counter
 from typing import Annotated, Literal
@@ -16,11 +17,12 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StringConstraints
 
 from app.ingest.pilot import REPOSITORY
 from app.search.model import ModelUnavailable, get_encoder, model_directory
-from app.search.retrieval import METHODS, RANKING_VERSION, embeddings_ready, retrieve
+from app.search.retrieval import METHODS, RELIABLE_RANKING_VERSION, embeddings_ready, retrieve
 
 app = FastAPI(title="GitHub Issue Search")
 logger = logging.getLogger("uvicorn.error.issue_search")
 frontend = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+SEARCH_RATE_LIMIT = int(os.environ.get("ISSUE_SEARCH_RATE_LIMIT_PER_MINUTE", "30"))
 
 
 class SearchDraft(BaseModel):
@@ -102,10 +104,12 @@ def index_metadata(db):
     return None, None
 
 
-def feedback_schema_ready(db):
+def search_schema_ready(db):
     return db.execute("""
         SELECT to_regclass('search_requests') IS NOT NULL
            AND to_regclass('search_feedback') IS NOT NULL
+           AND to_regclass('search_rate_limits') IS NOT NULL
+           AND to_regclass('sync_status') IS NOT NULL
     """).fetchone()[0]
 
 
@@ -114,9 +118,49 @@ def preferred_method():
     return mode if mode in METHODS else "keyword"
 
 
+def search_retry_after(client):
+    if SEARCH_RATE_LIMIT < 1:
+        return None
+    key = sha256(client.encode("utf-8")).digest()
+    with connect() as db:
+        return db.execute("""
+            WITH expired AS (
+                DELETE FROM search_rate_limits WHERE window_start < now() - interval '1 hour'
+            ), accepted AS (
+                INSERT INTO search_rate_limits (window_start, client_key, requests)
+                VALUES (date_trunc('minute', now()), %s, 1)
+                ON CONFLICT (window_start, client_key) DO UPDATE
+                SET requests = search_rate_limits.requests + 1
+                WHERE search_rate_limits.requests < %s
+                RETURNING requests
+            )
+            SELECT CASE WHEN EXISTS (SELECT 1 FROM accepted) THEN NULL
+                ELSE ceil(extract(epoch FROM date_trunc('minute', now()) + interval '1 minute' - now()))::int
+            END
+        """, (key, SEARCH_RATE_LIMIT)).fetchone()[0]
+
+
 @app.get("/health/live")
 def live():
     return {"status": "ok"}
+
+
+@app.get("/health/sync")
+def sync_health():
+    try:
+        with connect() as db:
+            db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+            version, updated = index_metadata(db)
+            attempt = db.execute("SELECT status, started_at, finished_at, error_type FROM sync_status").fetchone()
+            count = db.execute("SELECT count(*) FROM issues").fetchone()[0]
+        status, started, finished, error_type = attempt or ("not_run", None, None, None)
+        payload = {"status": status, "index_version": version, "indexed_issues": count,
+                   "index_updated_at": updated.isoformat() if updated else None,
+                   "started_at": started.isoformat() if started else None,
+                   "finished_at": finished.isoformat() if finished else None, "error_type": error_type}
+        return JSONResponse(payload, headers={"Cache-Control": "no-store"})
+    except psycopg.Error:
+        return error_response(503, "sync_status_unavailable", "Sync status is unavailable.", uuid4().hex)
 
 
 @app.get("/health/ready")
@@ -124,7 +168,7 @@ def ready():
     try:
         with connect() as db:
             db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
-            if not feedback_schema_ready(db):
+            if not search_schema_ready(db):
                 return error_response(503, "schema_not_ready", "The database needs to be initialized.",
                                       uuid4().hex)
             version, _ = index_metadata(db)
@@ -150,7 +194,7 @@ def repositories():
     try:
         with connect() as db:
             db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
-            if not feedback_schema_ready(db):
+            if not search_schema_ready(db):
                 return error_response(503, "schema_not_ready", "The database needs to be initialized.",
                                       uuid4().hex)
             version, updated = index_metadata(db)
@@ -212,7 +256,7 @@ def issue_details(
 
 
 @app.post("/api/v1/search", response_model=SearchResponse)
-def search_issues(draft: SearchDraft) -> JSONResponse:
+def search_issues(draft: SearchDraft, request: Request) -> JSONResponse:
     started = perf_counter()
     search_id = uuid4()
     request_id = search_id.hex
@@ -223,19 +267,25 @@ def search_issues(draft: SearchDraft) -> JSONResponse:
     method = preferred_method()
     fallback = False
     try:
+        retry_after = search_retry_after(request.client.host if request.client else "unknown")
+        if retry_after is not None:
+            response = error_response(429, "search_rate_limited", "Too many searches. Try again shortly.",
+                                      request_id)
+            response.headers["Retry-After"] = str(retry_after)
+            return response
         with connect() as db:
             db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
             version, _ = index_metadata(db)
             if version is None:
                 return error_response(503, "index_not_ready", "No issue index is ready yet.", request_id)
             try:
-                matches = retrieve(db, draft.title, draft.body, method=method)
+                matches = retrieve(db, draft.title, draft.body, method=method, reliable_only=True)
             except ModelUnavailable:
                 fallback = True
                 method = "keyword"
-                matches = retrieve(db, draft.title, draft.body, method=method)
+                matches = retrieve(db, draft.title, draft.body, method=method, reliable_only=True)
             response = SearchResponse(
-                request_id=request_id, index_version=version, ranking_version=RANKING_VERSION,
+                request_id=request_id, index_version=version, ranking_version=RELIABLE_RANKING_VERSION,
                 method=method, fallback=fallback, results=matches,
             )
             if response.results:
@@ -243,7 +293,7 @@ def search_issues(draft: SearchDraft) -> JSONResponse:
                     INSERT INTO search_requests
                         (request_id, index_version, ranking_version, method, result_numbers)
                     VALUES (%s, %s, %s, %s, %s)
-                """, (search_id, version, RANKING_VERSION, method,
+                """, (search_id, version, RELIABLE_RANKING_VERSION, method,
                       [issue.issue_number for issue in response.results]))
             logger.info("Search request_id=%s method=%s index=%s results=%d duration_ms=%.1f",
                         request_id, method, version[:12], len(matches),

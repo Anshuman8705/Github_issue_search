@@ -24,6 +24,7 @@ PAIRS = ROOT / "evaluation" / "pilot_pairs.csv"
 SNAPSHOT = ROOT / "evaluation" / "pilot_snapshot.json"
 MIGRATIONS = ROOT / "migrations"
 REFRESH_LOCK = 43861960
+SYNC_ERRORS = (psycopg.Error, ValueError, OSError, KeyError, TypeError, ModelUnavailable)
 
 
 def refresh_index(dsn, pages, embed):
@@ -31,10 +32,23 @@ def refresh_index(dsn, pages, embed):
         if not connection.execute("SELECT pg_try_advisory_lock(%s)", (REFRESH_LOCK,)).fetchone()[0]:
             print("An index refresh is already running.", flush=True)
             return
-        snapshot = fetch_recent_snapshot(pages)
-        with connection.transaction():
-            count = activate_snapshot(connection, snapshot)
-            embedded = build_embeddings(connection) if embed else None
+        connection.execute("""
+            INSERT INTO sync_status (started_at, status) VALUES (now(), 'running')
+            ON CONFLICT (singleton) DO UPDATE SET started_at = now(), finished_at = NULL,
+                status = 'running', error_type = NULL
+        """)
+        try:
+            snapshot = fetch_recent_snapshot(pages)
+            with connection.transaction():
+                count = activate_snapshot(connection, snapshot)
+                embedded = build_embeddings(connection) if embed else None
+                connection.execute("UPDATE sync_status SET status = 'success', finished_at = clock_timestamp()")
+        except SYNC_ERRORS as error:
+            if not connection.closed:
+                connection.execute("""
+                    UPDATE sync_status SET status = 'failed', finished_at = now(), error_type = %s
+                """, (type(error).__name__,))
+            raise
         print(f"Activated {count} issues.", flush=True)
         if embedded is not None:
             print(f"Embedded {embedded} new or changed issues.", flush=True)
@@ -48,7 +62,7 @@ def watch_index(dsn, pages, embed, interval):
         except GitHubRateLimited as error:
             delay = max(delay, error.retry_after)
             print(f"GitHub rate limit reached. Retrying in {delay} seconds.", file=sys.stderr, flush=True)
-        except (psycopg.Error, ValueError, OSError, KeyError, TypeError, ModelUnavailable) as error:
+        except SYNC_ERRORS as error:
             print(f"Index refresh failed ({type(error).__name__}). Retrying in {interval} seconds.",
                   file=sys.stderr, flush=True)
         sleep(delay)
@@ -82,6 +96,7 @@ def main():
     comparison.add_argument("--snapshot", type=Path, default=SNAPSHOT)
     comparison.add_argument("--pairs", type=Path, default=PAIRS)
     comparison.add_argument("--no-matches", type=Path, default=NO_MATCHES)
+    comparison.add_argument("--reliable-only", action="store_true", help="Apply the web search evidence rule.")
     args = parser.parse_args()
     if args.command == "watch" and args.interval < 60:
         watch.error("--interval must be at least 60 seconds")
@@ -135,7 +150,8 @@ def main():
             elif args.command == "evaluate":
                 print(json.dumps(evaluate(connection, PAIRS), indent=2))
             elif args.command == "benchmark":
-                print(json.dumps(benchmark(connection, args.snapshot, args.pairs, args.no_matches),
+                print(json.dumps(benchmark(connection, args.snapshot, args.pairs, args.no_matches,
+                                           reliable_only=args.reliable_only),
                                  indent=2))
     except psycopg.OperationalError:
         print("Could not connect to PostgreSQL. Check DATABASE_URL and server availability.",

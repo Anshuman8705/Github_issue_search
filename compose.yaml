@@ -32,6 +32,7 @@ services:
     build: .
     environment:
       DATABASE_URL: postgresql://issue_search:issue_search_local@db:5432/issue_search
+      ISSUE_SEARCH_RATE_LIMIT_PER_MINUTE: ${ISSUE_SEARCH_RATE_LIMIT_PER_MINUTE:-30}
     depends_on:
       migrate:
         condition: service_completed_successfully

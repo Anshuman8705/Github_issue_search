@@ -12,7 +12,7 @@ from psycopg import sql
 
 from app.ingest.pilot import load_snapshot, read_pairs
 from app.search.model import MODEL_REVISION, get_encoder, model_directory
-from app.search.retrieval import METHODS, RANKING_VERSION, build_embeddings, retrieve
+from app.search.retrieval import METHODS, RANKING_VERSION, RELIABLE_RANKING_VERSION, build_embeddings, retrieve
 from evaluation.pilot import get_pilot_draft
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,7 +25,7 @@ def _input_digest(path):
     return hashlib.sha256(path.read_text(encoding="utf-8").encode("utf-8")).hexdigest()
 
 
-def benchmark(connection, snapshot=SNAPSHOT, pairs=PAIRS, no_matches=NO_MATCHES):
+def benchmark(connection, snapshot=SNAPSHOT, pairs=PAIRS, no_matches=NO_MATCHES, *, reliable_only=False):
     encoder = get_encoder(model_directory())
     encoder(["Warm up the local model."])
     schema = sql.Identifier(f"rank_eval_{uuid4().hex}")
@@ -36,7 +36,7 @@ def benchmark(connection, snapshot=SNAPSHOT, pairs=PAIRS, no_matches=NO_MATCHES)
             connection.execute(migration.read_text(encoding="utf-8"))
         count = load_snapshot(connection, snapshot)
         build_embeddings(connection, encoder=encoder)
-        metrics = _measure(connection, encoder, pairs, no_matches)
+        metrics = _measure(connection, encoder, pairs, no_matches, reliable_only=reliable_only)
         connection.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(schema))
     return {
         "corpus": snapshot.name,
@@ -45,12 +45,12 @@ def benchmark(connection, snapshot=SNAPSHOT, pairs=PAIRS, no_matches=NO_MATCHES)
         "no_matches_sha256": _input_digest(no_matches),
         "issues": count,
         "model_revision": MODEL_REVISION,
-        "ranking_version": RANKING_VERSION,
+        "ranking_version": RELIABLE_RANKING_VERSION if reliable_only else RANKING_VERSION,
         "methods": metrics,
     }
 
 
-def _measure(connection, encoder, pairs_path, no_matches_path):
+def _measure(connection, encoder, pairs_path, no_matches_path, *, reliable_only):
     pairs = read_pairs(pairs_path)
     negatives = [line.strip() for line in no_matches_path.read_text(encoding="utf-8").splitlines()
                  if line.strip()]
@@ -64,7 +64,7 @@ def _measure(connection, encoder, pairs_path, no_matches_path):
         for method in METHODS:
             start = perf_counter()
             results = retrieve(connection, draft, method=method, before=filed, exclude=duplicate,
-                               limit=5, encoder=encoder)
+                               limit=5, encoder=encoder, reliable_only=reliable_only)
             durations[method].append((perf_counter() - start) * 1000)
             numbers = [item["issue_number"] for item in results]
             cases[method].append({
@@ -75,7 +75,7 @@ def _measure(connection, encoder, pairs_path, no_matches_path):
     for draft in negatives:
         for method in METHODS:
             start = perf_counter()
-            results = retrieve(connection, draft, method=method, encoder=encoder)
+            results = retrieve(connection, draft, method=method, encoder=encoder, reliable_only=reliable_only)
             durations[method].append((perf_counter() - start) * 1000)
             no_match_cases[method].append({
                 "draft": draft,

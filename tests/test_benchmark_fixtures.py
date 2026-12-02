@@ -36,7 +36,8 @@ class BenchmarkFixturesTest(unittest.TestCase):
         self.assertEqual(len({row.strip().casefold() for row in rows if row.strip()}), 20)
 
     def test_saved_report_matches_frozen_inputs(self):
-        report = json.loads((EVALUATION / "heldout_benchmark.json").read_text(encoding="utf-8"))
-        for key, name in (("corpus", "heldout_snapshot.json"), ("pairs", "heldout_pairs.csv"),
-                          ("no_matches", "heldout_no_matches.txt")):
-            self.assertEqual(report[f"{key}_sha256"], _input_digest(EVALUATION / name))
+        for report_name in ("heldout_benchmark.json", "heldout_reliable_benchmark.json"):
+            report = json.loads((EVALUATION / report_name).read_text(encoding="utf-8"))
+            for key, name in (("corpus", "heldout_snapshot.json"), ("pairs", "heldout_pairs.csv"),
+                              ("no_matches", "heldout_no_matches.txt")):
+                self.assertEqual(report[f"{key}_sha256"], _input_digest(EVALUATION / name))

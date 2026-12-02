@@ -20,14 +20,14 @@ export type Issue = {
 export type SearchState =
   | { status: 'idle' }
   | { status: 'loading' }
-  | { status: 'error'; indexing: boolean; draft: Draft }
+  | { status: 'error'; reason: 'indexing' | 'rate_limited' | 'unavailable'; draft: Draft }
   | { status: 'results'; issues: Issue[]; fallback: boolean; draft: Draft; indexVersion: string; requestId: string }
 
 export type IssueDetails = Pick<Issue, 'issue_number' | 'title'> & { body: string }
 export type Comparison = { issue: Issue; draft: Draft; indexVersion: string }
 
 export class SearchRequestError extends Error {
-  constructor(readonly indexing: boolean) {
+  constructor(readonly reason: 'indexing' | 'rate_limited' | 'unavailable') {
     super('Search request failed')
   }
 }
@@ -55,7 +55,11 @@ export async function searchIssues(repoSlug: string, draft: Draft, signal: Abort
     fallback?: boolean
     error?: { code?: string }
   }
-  if (!response.ok) throw new SearchRequestError(payload.error?.code === 'index_not_ready')
+  if (!response.ok) {
+    const reason = response.status === 429 ? 'rate_limited'
+      : payload.error?.code === 'index_not_ready' ? 'indexing' : 'unavailable'
+    throw new SearchRequestError(reason)
+  }
 
   if (!Array.isArray(payload.results) || typeof payload.index_version !== 'string' ||
       typeof payload.request_id !== 'string') {
