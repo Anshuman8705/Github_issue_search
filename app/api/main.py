@@ -2,6 +2,7 @@
 
 import logging
 import os
+from contextlib import contextmanager
 from hashlib import sha256
 from ipaddress import ip_address
 from pathlib import Path
@@ -89,11 +90,14 @@ async def invalid_request(request: Request, _error: RequestValidationError) -> J
     )
 
 
+@contextmanager
 def connect():
     dsn = os.environ.get("DATABASE_URL")
     if not dsn:
         raise psycopg.OperationalError("DATABASE_URL is missing")
-    return psycopg.connect(dsn, connect_timeout=5, options="-c statement_timeout=5000")
+    with psycopg.connect(dsn, connect_timeout=5) as db:
+        db.execute("SET LOCAL statement_timeout = '5s'")
+        yield db
 
 
 def index_metadata(db):
