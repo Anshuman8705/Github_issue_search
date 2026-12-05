@@ -15,20 +15,24 @@ export type Issue = {
   state: 'open' | 'closed'
   excerpt: string
   url: string
+  body?: string
 }
+
+type SearchFailure = 'repository' | 'draft' | 'rate_limited' | 'unavailable'
 
 export type SearchState =
   | { status: 'idle' }
   | { status: 'loading' }
-  | { status: 'error'; reason: 'indexing' | 'rate_limited' | 'unavailable'; draft: Draft }
-  | { status: 'results'; issues: Issue[]; fallback: boolean; draft: Draft; indexVersion: string; requestId: string }
+  | { status: 'error'; reason: SearchFailure; message: string }
+  | { status: 'results'; issues: Issue[]; fallback: boolean; draft: Draft; indexVersion: string | null;
+      requestId: string; repository: string; source: 'index' | 'github'; incomplete: boolean }
 
 export type IssueDetails = Pick<Issue, 'issue_number' | 'title'> & { body: string }
-export type Comparison = { issue: Issue; draft: Draft; indexVersion: string }
+export type Comparison = { issue: Issue; draft: Draft; indexVersion: string | null }
 
 export class SearchRequestError extends Error {
-  constructor(readonly reason: 'indexing' | 'rate_limited' | 'unavailable') {
-    super('Search request failed')
+  constructor(readonly reason: SearchFailure, message: string) {
+    super(message)
   }
 }
 
@@ -50,24 +54,30 @@ export async function searchIssues(repoSlug: string, draft: Draft, signal: Abort
   })
   const payload = await response.json() as {
     results?: Issue[]
-    index_version?: string
+    index_version?: string | null
     request_id?: string
     fallback?: boolean
-    error?: { code?: string }
+    repo_slug?: string
+    source?: 'index' | 'github'
+    incomplete?: boolean
+    error?: { code?: string; message?: string }
   }
   if (!response.ok) {
     const reason = response.status === 429 ? 'rate_limited'
-      : payload.error?.code === 'index_not_ready' ? 'indexing' : 'unavailable'
-    throw new SearchRequestError(reason)
+      : ['invalid_repository', 'repository_unavailable', 'issues_disabled'].includes(payload.error?.code ?? '')
+        ? 'repository' : response.status === 422 ? 'draft' : 'unavailable'
+    throw new SearchRequestError(reason, payload.error?.message ?? 'Try the search again in a moment.')
   }
 
-  if (!Array.isArray(payload.results) || typeof payload.index_version !== 'string' ||
+  if (!Array.isArray(payload.results) || typeof payload.repo_slug !== 'string' ||
+      (payload.source !== 'github' && typeof payload.index_version !== 'string') ||
       typeof payload.request_id !== 'string') {
     throw new Error('Unexpected search response')
   }
   return {
-    issues: payload.results, fallback: payload.fallback === true, indexVersion: payload.index_version,
-    requestId: payload.request_id,
+    issues: payload.results, fallback: payload.fallback === true, indexVersion: payload.index_version ?? null,
+    requestId: payload.request_id, repository: payload.repo_slug, source: payload.source ?? 'index',
+    incomplete: payload.incomplete === true,
   }
 }
 

@@ -1,4 +1,4 @@
-"""Browser and API entry point for the VS Code duplicate finder."""
+"""Browser and API entry point for GitHub duplicate search."""
 
 import logging
 import os
@@ -19,6 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StringConstraints
 
 from app.ingest.pilot import REPOSITORY
 from app.search.model import ModelUnavailable, get_encoder, model_directory
+from app.search.public_github import PublicSearchError, public_issue_search, repository_slug
 from app.search.retrieval import METHODS, RELIABLE_RANKING_VERSION, embeddings_ready, retrieve
 
 app = FastAPI(title="GitHub Issue Search")
@@ -28,7 +29,7 @@ SEARCH_RATE_LIMIT = int(os.environ.get("ISSUE_SEARCH_RATE_LIMIT_PER_MINUTE", "30
 
 
 class SearchDraft(BaseModel):
-    repo_slug: str
+    repo_slug: Annotated[str, StringConstraints(max_length=300)]
     title: Annotated[
         str, StringConstraints(strip_whitespace=True, min_length=3, max_length=200,
                                pattern=r"^[^\x00]*$")
@@ -42,11 +43,15 @@ class IssueResult(BaseModel):
     state: Literal["open", "closed"]
     excerpt: str
     url: str
+    body: str | None = None
 
 
 class SearchResponse(BaseModel):
     request_id: str
-    index_version: str
+    index_version: str | None = None
+    repo_slug: str
+    source: Literal["index", "github"] = "index"
+    incomplete: bool = False
     ranking_version: str
     method: Literal["keyword", "semantic", "hybrid"]
     fallback: bool = False
@@ -274,10 +279,28 @@ def search_issues(draft: SearchDraft, request: Request) -> JSONResponse:
     started = perf_counter()
     search_id = uuid4()
     request_id = search_id.hex
-    if draft.repo_slug != REPOSITORY:
-        return error_response(404, "unsupported_repository", f"Choose the {REPOSITORY} repository.",
-                              request_id)
+    try:
+        slug = repository_slug(draft.repo_slug)
+        if slug.casefold() == REPOSITORY:
+            indexed = search_index(draft, request, search_id, started)
+            if indexed is not None:
+                return indexed
 
+        slug, incomplete, matches = public_issue_search(slug, draft.title, draft.body)
+        response = SearchResponse(
+            request_id=request_id, repo_slug=slug, source="github", incomplete=incomplete,
+            ranking_version="github-lexical-v1", method="keyword", results=matches,
+        )
+        return JSONResponse(response.model_dump(), headers={"Cache-Control": "no-store"})
+    except PublicSearchError as error:
+        response = error_response(error.status, error.code, str(error), request_id)
+        if error.retry_after:
+            response.headers["Retry-After"] = error.retry_after
+        return response
+
+
+def search_index(draft, request, search_id, started):
+    request_id = search_id.hex
     method = preferred_method()
     fallback = False
     try:
@@ -291,7 +314,7 @@ def search_issues(draft: SearchDraft, request: Request) -> JSONResponse:
             db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
             version, _ = index_metadata(db)
             if version is None:
-                return error_response(503, "index_not_ready", "No issue index is ready yet.", request_id)
+                return None
             try:
                 matches = retrieve(db, draft.title, draft.body, method=method, reliable_only=True)
             except ModelUnavailable:
@@ -299,7 +322,8 @@ def search_issues(draft: SearchDraft, request: Request) -> JSONResponse:
                 method = "keyword"
                 matches = retrieve(db, draft.title, draft.body, method=method, reliable_only=True)
             response = SearchResponse(
-                request_id=request_id, index_version=version, ranking_version=RELIABLE_RANKING_VERSION,
+                request_id=request_id, index_version=version, repo_slug=REPOSITORY,
+                ranking_version=RELIABLE_RANKING_VERSION,
                 method=method, fallback=fallback, results=matches,
             )
             if response.results:
@@ -312,15 +336,12 @@ def search_issues(draft: SearchDraft, request: Request) -> JSONResponse:
             logger.info("Search request_id=%s method=%s index=%s results=%d duration_ms=%.1f",
                         request_id, method, version[:12], len(matches),
                         (perf_counter() - started) * 1000)
-            return JSONResponse(response.model_dump(), headers={"Cache-Control": "no-store"})
+            return JSONResponse(response.model_dump(exclude_none=True), headers={"Cache-Control": "no-store"})
     except psycopg.Error as error:
         logger.warning("Search database unavailable request_id=%s sqlstate=%s",
                        request_id, error.sqlstate)
 
-    return error_response(
-        503, "search_unavailable", "Search is temporarily unavailable. Try again in a moment.",
-        request_id,
-    )
+    return None
 
 
 @app.post("/api/v1/feedback", status_code=200)

@@ -1,26 +1,28 @@
 # GitHub Issue Search and Duplicate Finder
 
-Enter a draft report to find up to three related issues from VS Code. Each result includes the issue number, status, a short passage from the report, and a GitHub link.
+Enter a public GitHub repository and a draft report to find up to three related open or closed issues. Paste a repository URL or enter `owner/repo` without signing in. Each result includes the issue number, status, a short passage from the report, and a GitHub link.
 
 ![A draft beside the original GitHub issue, with shared wording highlighted](docs/issue-search-demo.jpg)
 
 ## Run the web app
 
-Follow the database and Python setup below through `load-pilot`. In the same PowerShell window, from the project folder, build the frontend with Node.js 22.12 or later and start FastAPI.
+For live public search, install the base Python requirements and build the frontend with Node.js 22.12 or later. A database and embedding model are optional for this mode.
 
-```powershell
-npm.cmd --prefix frontend ci
-npm.cmd --prefix frontend run build
-& $python -m uvicorn app.api.main:app --host 127.0.0.1 --port 8000
+```bat
+py -3.12 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+npm --prefix frontend ci
+npm --prefix frontend run build
+.venv\Scripts\python.exe -m uvicorn app.api.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open [Issue Search on localhost](http://127.0.0.1:8000) and click **Try an example**. The example comes from an issue in the active PostgreSQL index. The repository name, indexed issue count, and last index update also come from the API and refresh once a minute. Search does not send draft text to GitHub or save it in the database.
+Open [Issue Search on localhost](http://127.0.0.1:8000). For a live search, enter a public repository such as `pallets/flask` and a title. The server sends keywords from the title to GitHub's public Issues Search API at request time. The optional description is used for excerpts and comparison and is neither sent to GitHub nor saved in the database. GitHub may rate-limit anonymous searches.
 
-If you already entered a draft, **Restore my draft** brings back its title and description after you try the example.
+Use **Try a VS Code example** to see the VS Code workflow. When the optional PostgreSQL index is available, VS Code searches use it, and the issue count and last update come from that index. When the index is unavailable, VS Code searches use GitHub too. **Restore my draft** brings back the repository, title, and description you had entered before trying the example.
 
-Choose **Compare with my draft** on a result to read the submitted draft beside the original GitHub report. Shared phrases and identifiers are highlighted in both panels. The comparison uses the same index version as the search result, and the draft stays in the browser during comparison.
+Choose **Compare with my draft** to read the submitted draft beside the GitHub report, with shared phrases and identifiers highlighted in both panels. It uses the saved index version for indexed results and the report included in the search response for live results.
 
-Choose **Duplicate** or **Not a duplicate** on each result. You can change your choice while viewing that search. PostgreSQL stores one choice per search and result, linked to the index, ranking version, and method used. Feedback records contain no draft text.
+For indexed results, choose **Duplicate** or **Not a duplicate** and change your choice while viewing that search. PostgreSQL stores one choice per search and result, linked to the index, ranking version, and method used. Feedback records contain no draft text.
 
 On native installations, run `python -m app.cli init-db` when upgrading. Docker Compose applies the schema automatically before starting the app and sync worker. The migration preserves the current issue index.
 

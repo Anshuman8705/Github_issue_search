@@ -65,9 +65,12 @@ export function IssueComparison({ selection, onClose }: { selection: Comparison;
   const { draft, issue, indexVersion } = selection
   const mobile = useMediaQuery(theme.breakpoints.down('sm'))
   const [attempt, setAttempt] = useState(0)
-  const [detail, setDetail] = useState<DetailState>({ status: 'loading' })
+  const [detail, setDetail] = useState<DetailState>(() => indexVersion === null
+    ? { status: 'ready', issue: { ...issue, body: (issue.body ?? '').replace(/<!--[\s\S]*?-->/g, '').trim() } }
+    : { status: 'loading' })
 
   useEffect(() => {
+    if (indexVersion === null) return
     const controller = new AbortController()
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(12000)])
     void getIssueDetails(issue.issue_number, indexVersion, signal).then(

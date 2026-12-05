@@ -77,7 +77,7 @@ function IssueFeedback({ requestId, issueNumber }: { requestId: string; issueNum
   )
 }
 
-function IssueRow({ issue, requestId, onCompare }: { issue: Issue; requestId: string; onCompare: () => void }) {
+function IssueRow({ issue, requestId, onCompare }: { issue: Issue; requestId?: string; onCompare: () => void }) {
   const open = issue.state === 'open'
   return (
     <Box component="li" sx={{ listStyle: 'none', p: { xs: 2, sm: 2.5 }, minWidth: 0,
@@ -111,7 +111,7 @@ function IssueRow({ issue, requestId, onCompare }: { issue: Issue; requestId: st
           View on GitHub <ExternalArrow />
         </Link>
       </Stack>
-      <IssueFeedback requestId={requestId} issueNumber={issue.issue_number} />
+      {requestId && <IssueFeedback requestId={requestId} issueNumber={issue.issue_number} />}
     </Box>
   )
 }
@@ -127,10 +127,12 @@ export function SearchResults({ state, headingRef, onRetry, onCompare }: {
   const hasResults = state.status === 'results' && state.issues.length > 0
   let label = 'Related issues'
   if (state.status === 'results') {
-    label = hasResults ? resultCount(state.issues.length) : 'No reliable matches found'
+    label = hasResults ? resultCount(state.issues.length)
+      : state.incomplete ? 'Search returned incomplete results' : 'No related issues found'
   } else if (state.status === 'error') {
-    label = state.reason === 'indexing' ? 'The issue index is not ready yet'
-      : state.reason === 'rate_limited' ? 'Too many searches' : 'Search is temporarily unavailable'
+    label = state.reason === 'rate_limited' ? 'Too many searches'
+      : state.reason === 'repository' ? 'Check the repository'
+        : state.reason === 'draft' ? 'Check the draft' : 'Search is temporarily unavailable'
   }
 
   return (
@@ -142,6 +144,11 @@ export function SearchResults({ state, headingRef, onRetry, onCompare }: {
       {state.status === 'results' && state.fallback && (
         <Alert severity="warning" sx={{ mt: 2, mb: 2 }}>
           Keyword-only search is available while search by meaning is offline.
+        </Alert>
+      )}
+      {state.status === 'results' && state.incomplete && (
+        <Alert severity="warning" sx={{ mt: 2, mb: 2 }}>
+          GitHub could not complete this search. Try again for more complete results.
         </Alert>
       )}
       {state.status === 'loading' && (
@@ -161,27 +168,27 @@ export function SearchResults({ state, headingRef, onRetry, onCompare }: {
       {state.status === 'idle' && (
         <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 3 }, mt: 2 }}>
           <Typography color="text.secondary">
-            Enter a draft title to search the indexed issues.
+            Enter a repository and a draft title to find related open and closed issues.
           </Typography>
         </Paper>
       )}
       {state.status === 'error' && (
         <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 3 }, mt: 2, bgcolor: '#FFF5F1', borderColor: '#E6BBB3' }}>
           <Typography color="text.secondary" sx={{ mb: 1.5 }}>
-            {state.reason === 'indexing'
-              ? 'Your draft is still here. Try again once the repository has been indexed.'
-              : state.reason === 'rate_limited' ? 'Your draft is still here. Wait up to a minute before retrying.'
-                : 'Your draft is still here. Try the search again in a moment.'}
+            {state.message}
           </Typography>
-          <Button onClick={onRetry} variant="outlined">Retry</Button>
+          {(state.reason === 'rate_limited' || state.reason === 'unavailable') &&
+            <Button onClick={onRetry} variant="outlined">Retry</Button>}
         </Paper>
       )}
       {state.status === 'results' && (hasResults ? (
         <>
-          <Typography color="text.secondary" variant="body2" sx={{ mb: 2 }}>Ordered by relevance.</Typography>
+          <Typography color="text.secondary" variant="body2" sx={{ mb: 2 }}>
+            {state.source === 'github' ? 'Live GitHub results' : 'Indexed issues'} from {state.repository}.
+          </Typography>
           <Paper variant="outlined" component="ol" sx={{ m: 0, p: 0 }}>
             {state.issues.map((issue) => <IssueRow key={`${state.requestId}/${issue.issue_number}`}
-              issue={issue} requestId={state.requestId}
+              issue={issue} requestId={state.source === 'index' ? state.requestId : undefined}
               onCompare={() => onCompare({ issue, draft: state.draft, indexVersion: state.indexVersion })} />)}
           </Paper>
           <Typography color="text.secondary" variant="body2" sx={{ mt: 2.5 }}>
@@ -191,7 +198,7 @@ export function SearchResults({ state, headingRef, onRetry, onCompare }: {
       ) : (
         <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 3 }, mt: 2 }}>
           <Typography color="text.secondary">
-            Add an error message or the name of the affected feature, then search again.
+            Add an error message or the name of the affected feature to the title, then search again.
           </Typography>
         </Paper>
       ))}
