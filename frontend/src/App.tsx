@@ -1,19 +1,18 @@
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import Container from '@mui/material/Container'
-import Link from '@mui/material/Link'
+import InputAdornment from '@mui/material/InputAdornment'
 import Paper from '@mui/material/Paper'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
-import useMediaQuery from '@mui/material/useMediaQuery'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { AppHeader, UiIcon } from './AppHeader'
 import { IssueComparison } from './IssueComparison'
-import { ExternalArrow, SearchResults } from './SearchResults'
+import { SearchResults } from './SearchResults'
 import { getRepository, SearchRequestError, searchIssues } from './search'
 import type { Comparison, Draft, Repository, SearchState } from './search'
-import { mono, theme } from './theme'
+import { mono, palette } from './theme'
 
 type FieldErrors = Partial<Record<keyof Draft | 'repository', string>>
 const exampleRepository = 'microsoft/vscode'
@@ -23,39 +22,32 @@ const issueCount = new Intl.NumberFormat()
 
 export default function App() {
   const [draft, setDraft] = useState<Draft>({ title: '', body: '' })
-  const [repoInput, setRepoInput] = useState(exampleRepository)
+  const [repoInput, setRepoInput] = useState('')
   const [savedDraft, setSavedDraft] = useState<{ draft: Draft; repository: string } | null>(null)
   const [state, setState] = useState<SearchState>({ status: 'idle' })
   const [comparison, setComparison] = useState<Comparison | null>(null)
   const [errors, setErrors] = useState<FieldErrors>({})
-  const [detailsOpen, setDetailsOpen] = useState(true)
   const [repository, setRepository] = useState<Repository | null>(null)
-  const desktop = useMediaQuery(theme.breakpoints.up('md'))
-  const titleRef = useRef<HTMLTextAreaElement>(null)
+  const titleRef = useRef<HTMLInputElement>(null)
   const repositoryRef = useRef<HTMLInputElement>(null)
   const detailsRef = useRef<HTMLTextAreaElement>(null)
   const resultsRef = useRef<HTMLHeadingElement>(null)
   const inFlight = useRef(false)
-  const loading = state.status === 'loading'
+  const focusComposer = useRef(false)
   const pilotSelected = repoInput.trim().toLowerCase() === exampleRepository
 
   useEffect(() => {
     const controller = new AbortController()
     let timer: number | undefined
     async function updateRepository() {
-      let retryDelay = 5000
       try {
         const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(12000)])
         const data = await getRepository(signal)
-        if (controller.signal.aborted) return
-        setRepository(data)
-        if (data.status === 'ready') retryDelay = 60000
+        if (!controller.signal.aborted) setRepository(data)
       } catch {
-        // Repository metadata is optional. Search still works through GitHub.
+        // The built-in example and live GitHub search work without index metadata.
       } finally {
-        if (!controller.signal.aborted) {
-          timer = window.setTimeout(updateRepository, retryDelay)
-        }
+        if (!controller.signal.aborted) timer = window.setTimeout(updateRepository, 60000)
       }
     }
     void updateRepository()
@@ -66,7 +58,11 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (state.status === 'results' || state.status === 'error') resultsRef.current?.focus()
+    if (state.status !== 'idle') resultsRef.current?.focus()
+    else if (focusComposer.current) {
+      focusComposer.current = false
+      repositoryRef.current?.focus()
+    }
   }, [state])
 
   function update(field: keyof Draft, value: string) {
@@ -97,7 +93,6 @@ export default function App() {
     const submitted = { title, body: value.body }
     try {
       const results = await searchIssues(selectedRepo, submitted, AbortSignal.timeout(26000))
-      if (results.issues.length > 0) setDetailsOpen(false)
       setState({ status: 'results', ...results, draft: submitted })
     } catch (error) {
       setState({ status: 'error',
@@ -114,10 +109,10 @@ export default function App() {
   }
 
   function tryExample() {
-    if (loading) return
     const example = repository?.example ?? defaultExample
-    if (!savedDraft && (!pilotSelected || ((draft.title || draft.body) &&
-        (draft.title !== example.title || draft.body !== example.body)))) {
+    const hasDifferentDraft = (draft.title || draft.body) &&
+      (draft.title !== example.title || draft.body !== example.body)
+    if (!savedDraft && ((repoInput.trim() && !pilotSelected) || hasDifferentDraft)) {
       setSavedDraft({ draft, repository: repoInput })
     }
     setRepoInput(exampleRepository)
@@ -125,120 +120,114 @@ export default function App() {
     void runSearch(example, exampleRepository)
   }
 
+  function editDraft() {
+    focusComposer.current = true
+    setErrors({})
+    setState({ status: 'idle' })
+  }
+
   function restoreDraft() {
     if (!savedDraft) return
     setDraft(savedDraft.draft)
     setRepoInput(savedDraft.repository)
     setSavedDraft(null)
-    setErrors({})
-    setDetailsOpen(true)
-    setState({ status: 'idle' })
-    titleRef.current?.focus()
+    editDraft()
   }
 
-  const displayedRepo = state.status === 'results' ? state.repository : pilotSelected ? exampleRepository : null
   return (
-    <Container maxWidth={false} sx={{ maxWidth: 1216, px: { xs: 2.5, sm: 4 } }}>
-      <Stack component="header" direction="row" justifyContent="space-between" alignItems="center"
-        gap={2} sx={{ minHeight: 68, borderBottom: 1, borderColor: 'divider' }}>
-        <Typography component="span" variant="h3">Issue Search</Typography>
-        {displayedRepo && <Link href={`https://github.com/${displayedRepo}`} target="_blank" rel="noreferrer"
-          aria-label={`Open ${displayedRepo} on GitHub in a new tab`}
-          sx={{ display: 'inline-flex', alignItems: 'center', minHeight: 44,
-          fontSize: '0.875rem', fontWeight: 700, textUnderlineOffset: '3px' }}>
-          Repository <ExternalArrow />
-        </Link>}
-      </Stack>
-
-      <Box component="main" sx={{ pt: { xs: 4, md: 7 }, pb: { xs: 5, md: 8 } }}>
-        <Typography variant="h1" sx={{ fontSize: { xs: '2rem', md: '2.5rem' }, mb: 1.25 }}>
-          Find related issues
-        </Typography>
-        <Typography color="text.secondary" sx={{ mb: { xs: 3.5, md: 4.5 } }}>
-          Check GitHub for similar reports before you file.
-        </Typography>
-
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '344px minmax(0, 1fr)' },
-          gap: { xs: 3.5, md: 5 }, alignItems: 'start' }}>
-          <Paper variant="outlined" component="form" onSubmit={submit} noValidate
-            aria-labelledby="draft-heading" sx={{ p: { xs: 2.5, md: 3 } }}>
-            <Typography component="h2" id="draft-heading" variant="h3" sx={{ mb: 2.5 }}>
-              Search this repository
-            </Typography>
-            <Stack spacing={2.5}>
-              <Box>
-                <TextField id="repository" label="Public GitHub repository" value={repoInput}
-                  onChange={(event) => {
-                    setRepoInput(event.target.value)
-                    setErrors((current) => ({ ...current, repository: undefined }))
-                    setState({ status: 'idle' })
-                  }}
-                  placeholder="owner/repo or GitHub URL" inputRef={repositoryRef}
-                  disabled={loading} required fullWidth size="small" error={Boolean(errors.repository)}
-                  helperText={errors.repository ?? 'Enter owner/repo or paste a GitHub repository URL.'}
-                  slotProps={{ htmlInput: { maxLength: 300, autoCapitalize: 'none', spellCheck: false } }}
-                  sx={{ '& input': { fontFamily: mono } }} />
-                {pilotSelected && repository?.status === 'ready' &&
-                  <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
-                    {issueCount.format(repository.issue_count)} indexed VS Code issues
-                    {repository.last_sync_at && (
-                      <Box component="span" sx={{ display: 'block' }}>
-                        Index updated <time dateTime={repository.last_sync_at}>
-                          {indexDate.format(new Date(repository.last_sync_at))}
-                        </time>
-                      </Box>
-                    )}
-                  </Typography>}
-              </Box>
-              <TextField id="issue-title" label="Issue title" placeholder="Summarize the issue"
-                value={draft.title} onChange={(event) => update('title', event.target.value)}
-                disabled={loading} error={Boolean(errors.title)} helperText={errors.title}
-                inputRef={titleRef} required fullWidth multiline minRows={1} maxRows={4} />
-              <Box id="draft-details" hidden={!desktop && !detailsOpen}>
-                <TextField id="issue-description" label="Description (optional)"
-                  placeholder="Add an error message or steps to reproduce" value={draft.body}
-                  onChange={(event) => update('body', event.target.value)} inputRef={detailsRef}
-                  disabled={loading} error={Boolean(errors.body)} helperText={errors.body}
-                  fullWidth multiline minRows={3} maxRows={8} />
-              </Box>
-              {(!desktop && !detailsOpen) && (
-                <Button type="button" onClick={() => {
-                  setDetailsOpen(true)
-                  requestAnimationFrame(() => detailsRef.current?.focus())
-                }} disabled={loading}
-                  aria-controls="draft-details" aria-expanded={false}
-                  sx={{ alignSelf: 'flex-start', px: 0 }}>
-                  Edit details{draft.body ? ' · Description included' : ''}
-                </Button>
-              )}
-              <Typography variant="body2" color="text.secondary">
-                Live searches send keywords from your title to GitHub.
+    <>
+      <AppHeader />
+      <Box component="main" sx={{ width: '100%', maxWidth: 768, mx: 'auto',
+        px: { xs: 2, sm: 3 }, pt: { xs: 3, sm: 4 }, pb: 7 }}>
+        {state.status === 'idle' ? (
+          <Stack spacing={3}>
+            <Box>
+              <Typography component="h1" variant="h1" sx={{ fontSize: { xs: '1.75rem', sm: '2.25rem' },
+                textWrap: 'balance', mb: 1 }}>
+                Check for duplicate GitHub issues<Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}> before you file</Box>
               </Typography>
-              <Button variant="contained" type="submit" fullWidth disabled={loading}
-                sx={{ minHeight: 48 }}>
-                {loading ? 'Searching…' : 'Search issues'}
-              </Button>
-              {savedDraft ? (
-                <Button type="button" disabled={loading} onClick={restoreDraft}
-                  sx={{ alignSelf: 'flex-start', px: 0, my: -1 }}>
-                  Restore my draft
-                </Button>
-              ) : (
-                <Button type="button" disabled={loading} onClick={tryExample}
-                  sx={{ alignSelf: 'flex-start', px: 0, my: -1, textDecoration: 'underline',
-                    textUnderlineOffset: '3px' }}>
-                  Try a VS Code example
-                </Button>
-              )}
-            </Stack>
-          </Paper>
-
-          <SearchResults state={state} headingRef={resultsRef}
-            onRetry={() => { if (state.status === 'error') void runSearch(draft, repoInput) }}
-            onCompare={setComparison} />
-        </Box>
+              <Typography color="text.secondary">
+                Enter any public repository and your draft bug report to find similar open or closed issues.
+              </Typography>
+            </Box>
+            <Paper variant="outlined" component="form" onSubmit={submit} noValidate
+              aria-label="Search public repository issues" sx={{ p: { xs: 2, sm: 3 } }}>
+              <Stack spacing={{ xs: 2.5, sm: 3 }}>
+                <Box sx={{ p: { xs: 1.5, sm: 2 }, bgcolor: palette.inset, border: 1,
+                  borderColor: 'divider', borderRadius: '8px' }}>
+                  <Typography component="label" htmlFor="repository" variant="body2" sx={{ display: 'block', fontWeight: 700, mb: 0.75 }}>
+                    Public GitHub repository <Box component="span" aria-hidden="true" color="error.main">*</Box>
+                  </Typography>
+                  <TextField id="repository" value={repoInput} required fullWidth size="small"
+                    onChange={(event) => {
+                      setRepoInput(event.target.value)
+                      setErrors((current) => ({ ...current, repository: undefined }))
+                    }}
+                    placeholder="owner/repo or GitHub URL" inputRef={repositoryRef}
+                    error={Boolean(errors.repository)}
+                    helperText={errors.repository ?? 'Paste a repository URL or enter owner/repo, such as pallets/flask.'}
+                    slotProps={{
+                      htmlInput: { maxLength: 300, autoCapitalize: 'none', spellCheck: false },
+                      input: { startAdornment: <InputAdornment position="start">
+                        <Box component="span" sx={{ color: 'primary.main', display: 'flex' }}><UiIcon name="folder" /></Box>
+                      </InputAdornment> },
+                    }}
+                    sx={{ '& input': { fontFamily: mono, fontSize: { xs: '1rem', sm: '0.875rem' } },
+                      '& .MuiFormHelperText-root': { mx: 0 } }} />
+                  {pilotSelected && repository?.status === 'ready' &&
+                    <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
+                      {issueCount.format(repository.issue_count)} indexed VS Code issues
+                      {repository.last_sync_at && <> · Updated <time dateTime={repository.last_sync_at}>
+                        {indexDate.format(new Date(repository.last_sync_at))}
+                      </time></>}
+                    </Typography>}
+                </Box>
+                <Box>
+                  <Typography component="label" htmlFor="issue-title" variant="body2" sx={{ display: 'block', fontWeight: 700, mb: 0.75 }}>
+                    Issue title <Box component="span" aria-hidden="true" color="error.main">*</Box>
+                  </Typography>
+                  <TextField id="issue-title" placeholder="Summarize the bug in one clear sentence"
+                    value={draft.title} onChange={(event) => update('title', event.target.value)}
+                    error={Boolean(errors.title)} helperText={errors.title ?? 'Include a feature name, config key, or error message.'}
+                    inputRef={titleRef} required fullWidth size="small" sx={{ '& .MuiFormHelperText-root': { mx: 0 } }} />
+                </Box>
+                <Box>
+                  <Typography component="label" htmlFor="issue-description" variant="body2" sx={{ display: 'block', fontWeight: 700, mb: 0.75 }}>
+                    Description <Box component="span" color="text.secondary" sx={{ fontWeight: 400 }}>(optional)</Box>
+                  </Typography>
+                  <TextField id="issue-description" placeholder="Steps to reproduce, expected behavior, or relevant config keys"
+                    value={draft.body} onChange={(event) => update('body', event.target.value)}
+                    inputRef={detailsRef} error={Boolean(errors.body)}
+                    helperText={errors.body ?? 'Used to show relevant excerpts and highlight shared wording in the comparison.'}
+                    fullWidth multiline minRows={4} maxRows={10}
+                    sx={{ '& .MuiFormHelperText-root': { mx: 0 } }} />
+                </Box>
+                <Box sx={{ borderTop: 1, borderColor: 'divider', pt: 2 }}>
+                  <Stack direction={{ xs: 'column', sm: 'row' }} gap={1.25} sx={{ mb: 1.5 }}>
+                    <Button variant="contained" type="submit" startIcon={<UiIcon name="search" />}>Search issues</Button>
+                    <Button variant="outlined" type="button" onClick={savedDraft ? restoreDraft : tryExample}
+                      startIcon={savedDraft ? <UiIcon name="back" /> : <UiIcon name="example" />}>
+                      {savedDraft ? 'Restore my draft' : 'Try a VS Code example'}
+                    </Button>
+                  </Stack>
+                  <Stack direction="row" alignItems="flex-start" gap={0.75}>
+                    <Box component="span" sx={{ color: 'primary.main', display: 'flex' }}><UiIcon name="info" /></Box>
+                    <Typography variant="body2" color="text.secondary">
+                      Live searches send keywords from your issue title to GitHub.
+                    </Typography>
+                  </Stack>
+                </Box>
+              </Stack>
+            </Paper>
+          </Stack>
+        ) : (
+          <SearchResults state={state} headingRef={resultsRef} repository={repoInput.trim()}
+            draft={draft} onEdit={editDraft} onRestore={savedDraft ? restoreDraft : undefined}
+            onRetry={() => void runSearch(draft, repoInput)} onCompare={setComparison} />
+        )}
       </Box>
-      {comparison && <IssueComparison selection={comparison} onClose={() => setComparison(null)} />}
-    </Container>
+      {comparison && state.status === 'results' &&
+        <IssueComparison selection={comparison} repository={state.repository} onClose={() => setComparison(null)} />}
+    </>
   )
 }

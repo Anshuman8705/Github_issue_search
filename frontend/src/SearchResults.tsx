@@ -1,8 +1,6 @@
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import Chip from '@mui/material/Chip'
-import Link from '@mui/material/Link'
 import Paper from '@mui/material/Paper'
 import Skeleton from '@mui/material/Skeleton'
 import Stack from '@mui/material/Stack'
@@ -10,8 +8,9 @@ import SvgIcon from '@mui/material/SvgIcon'
 import Typography from '@mui/material/Typography'
 import { useRef, useState } from 'react'
 import type { Ref } from 'react'
+import { UiIcon } from './AppHeader'
 import { saveFeedback } from './search'
-import type { Comparison, Issue, SearchState } from './search'
+import type { Comparison, Draft, Issue, SearchState } from './search'
 import { mono, palette } from './theme'
 
 export function ExternalArrow() {
@@ -77,55 +76,64 @@ function IssueFeedback({ requestId, issueNumber }: { requestId: string; issueNum
   )
 }
 
-function IssueRow({ issue, requestId, onCompare }: { issue: Issue; requestId?: string; onCompare: () => void }) {
-  const open = issue.state === 'open'
+export function IssueStatus({ state }: { state: Issue['state'] }) {
+  const open = state === 'open'
+  return <Box component="span" sx={{ borderRadius: 99, px: 1, py: 0.25, fontWeight: 700,
+    fontSize: '0.8125rem', bgcolor: open ? '#DDF4FF' : palette.neutral,
+    color: open ? 'primary.main' : 'text.primary' }}>{open ? 'Open' : 'Closed'}</Box>
+}
+
+function IssueRow({ issue, repository, requestId, onCompare }: {
+  issue: Issue; repository: string; requestId?: string; onCompare: () => void
+}) {
   return (
-    <Box component="li" sx={{ listStyle: 'none', p: { xs: 2, sm: 2.5 }, minWidth: 0,
-      '& + &': { borderTop: 1, borderColor: 'divider' } }}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" gap={2} mb={0.75}>
-        <Typography color="text.secondary" sx={{ fontFamily: mono, fontSize: '0.8125rem' }}>
-          #{issue.issue_number}
-        </Typography>
-        <Chip label={open ? 'Open' : 'Closed'} size="small" sx={{
-          bgcolor: open ? '#E6F3EC' : '#EEE8FB', color: open ? '#215A42' : '#573779', fontWeight: 700,
-        }} />
-      </Stack>
-      <Typography component="h3" variant="h3" sx={{ overflowWrap: 'anywhere' }}>{issue.title}</Typography>
-      {issue.excerpt !== issue.title && (
-        <Box component="blockquote" sx={{ m: 0, mt: 1.25, bgcolor: palette.inset,
-          px: 1.5, py: 1.1, borderRadius: '6px', overflowWrap: 'anywhere' }}>
-          <Typography component="p" sx={{ fontFamily: mono, fontSize: '0.8125rem', lineHeight: 1.55 }}>
-            {issue.excerpt}
+    <Paper component="li" variant="outlined" sx={{ listStyle: 'none', p: 2, minWidth: 0 }}>
+      <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} mb={1}>
+        <Stack direction="row" alignItems="center" gap={1}>
+          <Typography color="text.secondary" sx={{ fontFamily: mono, fontSize: '0.875rem' }}>
+            #{issue.issue_number}
           </Typography>
-        </Box>
+          <IssueStatus state={issue.state} />
+        </Stack>
+        <Typography variant="body2" color="text.secondary" sx={{ fontFamily: mono, overflowWrap: 'anywhere' }}>
+          {repository}
+        </Typography>
+      </Stack>
+      <Typography component="h2" variant="h3" sx={{ overflowWrap: 'anywhere' }}>{issue.title}</Typography>
+      {issue.excerpt !== issue.title && (
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75, overflowWrap: 'anywhere' }}>
+          {issue.excerpt}
+        </Typography>
       )}
-      <Stack direction="row" alignItems="center" flexWrap="wrap" columnGap={2}>
+      <Stack direction={{ xs: 'column', sm: 'row' }} flexWrap="wrap" gap={1} sx={{ mt: 1.5, mb: 0.5 }}>
         <Button onClick={onCompare} aria-label={'Compare with my draft: issue #' + issue.issue_number}
-          sx={{ px: 0 }}>
+          variant="contained">
           Compare with my draft
         </Button>
-        <Link href={issue.url} target="_blank" rel="noreferrer"
-          sx={{ display: 'inline-flex', alignItems: 'center', minHeight: 44,
-            fontSize: '0.875rem', fontWeight: 700, textUnderlineOffset: '3px' }}
+        <Button variant="outlined" href={issue.url} target="_blank" rel="noreferrer" endIcon={<ExternalArrow />}
           aria-label={'View issue #' + issue.issue_number + ' on GitHub in a new tab'}>
-          View on GitHub <ExternalArrow />
-        </Link>
+          View on GitHub
+        </Button>
       </Stack>
       {requestId && <IssueFeedback requestId={requestId} issueNumber={issue.issue_number} />}
-    </Box>
+    </Paper>
   )
 }
 
 const resultCount = (count: number) => `${count} related ${count === 1 ? 'issue' : 'issues'}`
 
-export function SearchResults({ state, headingRef, onRetry, onCompare }: {
+export function SearchResults({ state, headingRef, repository, draft, onEdit, onRestore, onRetry, onCompare }: {
   state: SearchState
   headingRef: Ref<HTMLHeadingElement>
+  repository: string
+  draft: Draft
+  onEdit: () => void
+  onRestore?: () => void
   onRetry: () => void
   onCompare: (selection: Comparison) => void
 }) {
   const hasResults = state.status === 'results' && state.issues.length > 0
-  let label = 'Related issues'
+  let label = 'Searching GitHub issues'
   if (state.status === 'results') {
     label = hasResults ? resultCount(state.issues.length)
       : state.incomplete ? 'Search returned incomplete results' : 'No related issues found'
@@ -135,73 +143,87 @@ export function SearchResults({ state, headingRef, onRetry, onCompare }: {
         : state.reason === 'draft' ? 'Check the draft' : 'Search is temporarily unavailable'
   }
 
+  const repo = state.status === 'results' ? state.repository : repository
   return (
-    <Box component="section" aria-labelledby="result-heading" sx={{ minWidth: 0 }}>
-      <Typography variant="h2" component="h2" id="result-heading" ref={headingRef}
-        tabIndex={-1} sx={{ mb: 1, scrollMarginTop: 16 }}>
-        {label}
-      </Typography>
+    <Stack spacing={2.5} component="section" aria-labelledby="result-heading" sx={{ minWidth: 0 }}>
+      <Box>
+        <Button type="button" onClick={onEdit} disabled={state.status === 'loading'}
+          startIcon={<UiIcon name="back" />} sx={{ px: 0, mb: 0.5 }}>
+          Edit search &amp; draft
+        </Button>
+        <Typography component="h1" variant="h2" id="result-heading" ref={headingRef}
+          tabIndex={-1} sx={{ textWrap: 'balance', overflowWrap: 'anywhere', scrollMarginTop: 16 }}>
+          {hasResults ? <>Possible matches in <Box component="span"
+            sx={{ color: 'primary.main', fontFamily: mono, fontSize: '0.78em' }}>{repo}</Box></> : label}
+        </Typography>
+      </Box>
+      <Paper component="section" aria-label="Your current draft" variant="outlined"
+        sx={{ p: 2, bgcolor: palette.inset }}>
+        <Stack direction="row" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap={1}>
+          <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+            <Typography variant="body2" color="text.secondary">Your draft title</Typography>
+            <Typography sx={{ fontWeight: 700 }}>{draft.title.trim()}</Typography>
+          </Box>
+          <Button variant="outlined" onClick={onRestore ?? onEdit} disabled={state.status === 'loading'}>
+            {onRestore ? 'Restore my draft' : 'Edit draft'}
+          </Button>
+        </Stack>
+      </Paper>
       {state.status === 'results' && state.fallback && (
-        <Alert severity="warning" sx={{ mt: 2, mb: 2 }}>
+        <Alert severity="warning">
           Keyword-only search is available while search by meaning is offline.
         </Alert>
       )}
       {state.status === 'results' && state.incomplete && (
-        <Alert severity="warning" sx={{ mt: 2, mb: 2 }}>
+        <Alert severity="warning" sx={{ bgcolor: palette.highlight, color: palette.highlightInk }}>
           GitHub could not complete this search. Try again for more complete results.
         </Alert>
       )}
       {state.status === 'loading' && (
         <Box>
           <Typography role="status" color="text.secondary" sx={{ mb: 2 }}>Searching issues…</Typography>
-          <Paper variant="outlined" aria-hidden="true">
+          <Stack gap={1.5} aria-hidden="true">
             {[1, 2, 3].map((row) => (
-              <Box key={row} p={2.5} sx={{ '& + &': { borderTop: 1, borderColor: 'divider' } }}>
+              <Paper variant="outlined" key={row} sx={{ p: 2 }}>
                 <Skeleton animation={false} width="20%" />
                 <Skeleton animation={false} width="76%" height={30} />
                 <Skeleton animation={false} width="58%" />
-              </Box>
+              </Paper>
             ))}
-          </Paper>
+          </Stack>
         </Box>
       )}
-      {state.status === 'idle' && (
-        <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 3 }, mt: 2 }}>
-          <Typography color="text.secondary">
-            Enter a repository and a draft title to find related open and closed issues.
-          </Typography>
-        </Paper>
-      )}
       {state.status === 'error' && (
-        <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 3 }, mt: 2, bgcolor: '#FFF5F1', borderColor: '#E6BBB3' }}>
-          <Typography color="text.secondary" sx={{ mb: 1.5 }}>
-            {state.message}
-          </Typography>
-          {(state.reason === 'rate_limited' || state.reason === 'unavailable') &&
-            <Button onClick={onRetry} variant="outlined">Retry</Button>}
-        </Paper>
+        <Alert severity="error" sx={{ bgcolor: palette.errorInset, color: palette.errorInk }}>
+          <Typography variant="body2">{state.message} Your draft is still here.</Typography>
+          <Button onClick={state.reason === 'rate_limited' || state.reason === 'unavailable' ? onRetry : onEdit}
+            variant="outlined" sx={{ mt: 1 }}>
+            {state.reason === 'rate_limited' || state.reason === 'unavailable' ? 'Retry search' : 'Edit search'}
+          </Button>
+        </Alert>
       )}
       {state.status === 'results' && (hasResults ? (
         <>
-          <Typography color="text.secondary" variant="body2" sx={{ mb: 2 }}>
-            {state.source === 'github' ? 'Live GitHub results' : 'Indexed issues'} from {state.repository}.
+          <Typography color="text.secondary" variant="body2">
+            {resultCount(state.issues.length)} · {state.source === 'github' ? 'Live GitHub results' : 'Indexed issues'}
           </Typography>
-          <Paper variant="outlined" component="ol" sx={{ m: 0, p: 0 }}>
+          <Stack component="ol" spacing={1.5} sx={{ m: 0, p: 0 }}>
             {state.issues.map((issue) => <IssueRow key={`${state.requestId}/${issue.issue_number}`}
-              issue={issue} requestId={state.source === 'index' ? state.requestId : undefined}
+              issue={issue} repository={repo} requestId={state.source === 'index' ? state.requestId : undefined}
               onCompare={() => onCompare({ issue, draft: state.draft, indexVersion: state.indexVersion })} />)}
-          </Paper>
-          <Typography color="text.secondary" variant="body2" sx={{ mt: 2.5 }}>
+          </Stack>
+          <Typography color="text.secondary" variant="body2">
             Compare the reports to check whether they describe the same bug.
           </Typography>
         </>
       ) : (
-        <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 3 }, mt: 2 }}>
+        <Paper variant="outlined" sx={{ p: 2 }}>
           <Typography color="text.secondary">
             Add an error message or the name of the affected feature to the title, then search again.
           </Typography>
+          <Button onClick={onEdit} variant="outlined" sx={{ mt: 1 }}>Edit search</Button>
         </Paper>
       ))}
-    </Box>
+    </Stack>
   )
 }

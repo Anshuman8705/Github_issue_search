@@ -1,51 +1,71 @@
 import { createTheme } from '@mui/material/styles'
 
 export const palette = {
-  canvas: '#F6F4FD',
+  canvas: '#F6F8FA',
   surface: '#FFFFFF',
-  ink: '#211849',
-  primary: '#C24412',
-  primaryHover: '#9E340D',
-  muted: '#574F70',
-  border: '#DED9EE',
-  inset: '#F0ECFA',
+  ink: '#1F2328',
+  primary: '#0550AE',
+  primaryHover: '#0969DA',
+  muted: '#59636E',
+  border: '#D0D7DE',
+  outline: '#6E7781',
+  inset: '#EFF2F5',
+  neutral: '#EAECEF',
+  highlight: '#FFF8C5',
+  highlightInk: '#6E4B00',
+  error: '#CF222E',
+  errorInset: '#FFEBE9',
+  errorInk: '#6E0B14',
 }
 
-export const mono = 'Consolas, "Liberation Mono", monospace'
-const heading = '"Plus Jakarta Sans Variable", "Segoe UI", sans-serif'
+export const mono = '"Source Code Pro Variable", Consolas, monospace'
+const heading = '"PT Serif", Georgia, serif'
 
 export const theme = createTheme({
   palette: {
     background: { default: palette.canvas, paper: palette.surface },
-    primary: { main: palette.primary, dark: palette.primaryHover, contrastText: '#FFFFFF' },
+    primary: { main: palette.primary, dark: palette.primaryHover, contrastText: palette.surface },
     text: { primary: palette.ink, secondary: palette.muted },
     divider: palette.border,
-    error: { main: '#9B3023' },
+    error: { main: palette.error },
   },
   shape: { borderRadius: 12 },
   typography: {
-    fontFamily: '"DM Sans Variable", "Segoe UI", sans-serif',
-    h1: { fontFamily: heading, fontSize: '2.5rem', fontWeight: 750, lineHeight: 1.16, letterSpacing: '-0.035em' },
-    h2: { fontFamily: heading, fontSize: '1.375rem', fontWeight: 750, lineHeight: 1.3, letterSpacing: '-0.025em' },
-    h3: { fontFamily: heading, fontSize: '1.0625rem', fontWeight: 700, lineHeight: 1.45, letterSpacing: '-0.018em' },
-    button: { fontWeight: 700, textTransform: 'none' },
+    fontFamily: '"PT Sans", "Segoe UI", sans-serif',
+    h1: { fontFamily: heading, fontSize: '2.25rem', fontWeight: 700, lineHeight: 1.22, letterSpacing: '-0.5px' },
+    h2: { fontFamily: heading, fontSize: '1.75rem', fontWeight: 700, lineHeight: 1.22, letterSpacing: '-0.25px' },
+    h3: { fontSize: '1.125rem', fontWeight: 700, lineHeight: 1.34 },
+    body2: { fontSize: '0.875rem', lineHeight: 1.43 },
+    button: { fontSize: '0.875rem', fontWeight: 700, textTransform: 'none' },
   },
   components: {
     MuiCssBaseline: {
       styleOverrides: {
-        '::selection': { backgroundColor: '#FFDACC', color: palette.ink },
-        ':focus-visible': { outline: `2px solid ${palette.primary}`, outlineOffset: 3 },
+        '::selection': { backgroundColor: palette.highlight, color: palette.highlightInk },
+        ':focus-visible': { outline: `2px solid ${palette.primary}`, outlineOffset: 2 },
+        '@media (prefers-reduced-motion: reduce)': {
+          '*, *::before, *::after': { transitionDuration: '0ms !important', animationDuration: '0ms !important' },
+        },
       },
     },
     MuiButton: {
       defaultProps: { disableElevation: true },
-      styleOverrides: { root: { minHeight: 44, borderRadius: 8 } },
+      styleOverrides: {
+        root: { minHeight: 44, borderRadius: 8, paddingInline: 16 },
+        outlined: {
+          backgroundColor: palette.surface, borderColor: palette.outline, color: palette.ink,
+          '&:hover': { backgroundColor: palette.inset, borderColor: palette.outline },
+        },
+      },
     },
     MuiOutlinedInput: {
       styleOverrides: {
-        root: { borderRadius: 8, backgroundColor: palette.surface },
-        notchedOutline: { borderColor: '#9288AB' },
-        input: { fontSize: '0.9375rem' },
+        root: {
+          minHeight: 44, borderRadius: 8, backgroundColor: palette.surface,
+          '& input::placeholder, & textarea::placeholder': { color: palette.muted, opacity: 1 },
+        },
+        notchedOutline: { borderColor: palette.outline },
+        input: { fontSize: '1rem' },
       },
     },
   },

@@ -2,20 +2,18 @@ import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Dialog from '@mui/material/Dialog'
-import DialogActions from '@mui/material/DialogActions'
-import DialogContent from '@mui/material/DialogContent'
-import DialogTitle from '@mui/material/DialogTitle'
 import Paper from '@mui/material/Paper'
 import Skeleton from '@mui/material/Skeleton'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import useMediaQuery from '@mui/material/useMediaQuery'
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
+import { AppHeader, UiIcon } from './AppHeader'
 import { evidencePattern, sharedEvidence } from './evidence'
+import { ExternalArrow, IssueStatus } from './SearchResults'
 import { getIssueDetails, IssueDetailsError } from './search'
-import type { Comparison, IssueDetails } from './search'
-import { palette, theme } from './theme'
+import type { Comparison, Issue, IssueDetails } from './search'
+import { mono, palette } from './theme'
 
 type DetailState =
   | { status: 'loading' }
@@ -23,7 +21,7 @@ type DetailState =
   | { status: 'error'; statusCode: number }
 
 const markStyle = {
-  '& mark': { color: 'inherit', bgcolor: '#FFDACC', borderRadius: '3px' },
+  '& mark': { color: palette.highlightInk, bgcolor: palette.highlight, borderRadius: '3px' },
 }
 
 function highlight(text: string, pattern: RegExp | null): ReactNode {
@@ -38,19 +36,22 @@ function highlight(text: string, pattern: RegExp | null): ReactNode {
   return [...pieces, text.slice(cursor)]
 }
 
-function Report({ id, label, title, body, pattern }: {
-  id: string; label: string; title: string; body: string; pattern: RegExp | null
+function Report({ id, label, title, body, pattern, issueState }: {
+  id: string; label: string; title: string; body: string; pattern: RegExp | null; issueState?: Issue['state']
 }) {
   return (
-    <Paper variant="outlined" sx={{ minWidth: 0, overflow: 'hidden' }}>
-      <Typography component="h3" id={id} variant="body2"
-        sx={{ px: 2, py: 1.4, fontWeight: 750, bgcolor: palette.inset }}>
-        {label}
-      </Typography>
-      <Box role="region" aria-labelledby={id} tabIndex={0}
-        sx={{ px: 2, py: 1.75, maxHeight: { xs: '36dvh', md: '46dvh' },
-          overflow: 'auto', overflowWrap: 'anywhere', outlineOffset: '-3px', ...markStyle }}>
-        <Typography component="p" variant="h3" sx={{ mb: 1.25, whiteSpace: 'pre-wrap' }}>
+    <Paper component="article" variant="outlined" aria-labelledby={id}
+      sx={{ minWidth: 0, p: { xs: 2, sm: 3 }, overflowWrap: 'anywhere', ...markStyle }}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}
+        sx={{ pb: 1.25, mb: 1.5, borderBottom: 1, borderColor: 'divider' }}>
+        <Typography component="h2" id={id} variant="body2"
+          sx={{ fontWeight: 700, color: 'text.secondary' }}>
+          {label}
+        </Typography>
+        {issueState && <IssueStatus state={issueState} />}
+      </Stack>
+      <Box>
+        <Typography component="h3" variant="h3" sx={{ mb: 1.25, whiteSpace: 'pre-wrap' }}>
           {highlight(title, pattern)}
         </Typography>
         <Typography color={body ? 'text.primary' : 'text.secondary'} sx={{ whiteSpace: 'pre-wrap' }}>
@@ -61,9 +62,10 @@ function Report({ id, label, title, body, pattern }: {
   )
 }
 
-export function IssueComparison({ selection, onClose }: { selection: Comparison; onClose: () => void }) {
+export function IssueComparison({ selection, repository, onClose }: {
+  selection: Comparison; repository: string; onClose: () => void
+}) {
   const { draft, issue, indexVersion } = selection
-  const mobile = useMediaQuery(theme.breakpoints.down('sm'))
   const [attempt, setAttempt] = useState(0)
   const [detail, setDetail] = useState<DetailState>(() => indexVersion === null
     ? { status: 'ready', issue: { ...issue, body: (issue.body ?? '').replace(/<!--[\s\S]*?-->/g, '').trim() } }
@@ -89,29 +91,56 @@ export function IssueComparison({ selection, onClose }: { selection: Comparison;
     return () => controller.abort()
   }, [issue.issue_number, indexVersion, attempt])
 
-  const pattern = useMemo(() => detail.status === 'ready'
-    ? evidencePattern(sharedEvidence(draft.title + '\n' + draft.body, detail.issue.title + '\n' + detail.issue.body))
-    : null, [detail, draft])
+  const evidence = useMemo(() => detail.status === 'ready'
+    ? sharedEvidence(draft.title + '\n' + draft.body, detail.issue.title + '\n' + detail.issue.body)
+    : [], [detail, draft])
+  const pattern = useMemo(() => evidencePattern(evidence), [evidence])
 
   return (
-    <Dialog open onClose={onClose} fullWidth maxWidth="lg" fullScreen={mobile}
-      aria-labelledby="comparison-heading" aria-describedby="comparison-guidance">
-      <DialogTitle id="comparison-heading" component="h2" variant="h2" sx={{ pt: 3, pb: 0.75 }}>
-        Compare with my draft
-      </DialogTitle>
-      <DialogContent dividers>
-        <Typography id="comparison-guidance" color="text.secondary" sx={{ mb: 2, ...markStyle }}>
-          {pattern ? <>Look for <mark>shared wording</mark> in both reports to help you verify the match.</>
-            : detail.status === 'ready' ? 'No shared phrases found. Compare the symptoms and steps for yourself.'
-            : 'Check whether the reports describe the same symptoms and steps.'}
-        </Typography>
+    <Dialog open onClose={onClose} fullScreen scroll="body"
+      aria-labelledby="comparison-heading" aria-describedby="comparison-guidance"
+      slotProps={{ paper: { sx: { bgcolor: 'background.default' } } }}>
+      <AppHeader />
+      <Stack component="main" spacing={2.5} sx={{ width: '100%', maxWidth: 1160, mx: 'auto',
+        px: { xs: 2, sm: 3 }, pt: { xs: 3, sm: 4 }, pb: 7 }}>
+        <Stack direction={{ xs: 'column', md: 'row' }} alignItems={{ xs: 'flex-start', md: 'flex-end' }}
+          justifyContent="space-between" gap={1.5} sx={{ pb: 2, borderBottom: 1, borderColor: 'divider' }}>
+          <Box sx={{ minWidth: 0 }}>
+            <Button autoFocus onClick={onClose} startIcon={<UiIcon name="back" />} sx={{ px: 0, mb: 0.5 }}>
+              Back to results
+            </Button>
+            <Typography id="comparison-heading" component="h1" variant="h2" sx={{ overflowWrap: 'anywhere' }}>
+              Compare your draft with <Box component="span" sx={{ fontFamily: mono,
+                color: 'primary.main', fontSize: '0.78em' }}>{repository}#{issue.issue_number}</Box>
+            </Typography>
+          </Box>
+          <Button href={issue.url} target="_blank" rel="noreferrer" variant="contained"
+            endIcon={<ExternalArrow />} sx={{ flexShrink: 0 }}
+            aria-label={`View issue #${issue.issue_number} on GitHub in a new tab`}>
+            Open #{issue.issue_number} on GitHub
+          </Button>
+        </Stack>
+        <Paper component="section" variant="outlined" sx={{ p: 2, bgcolor: palette.inset, ...markStyle }}>
+          <Stack direction="row" alignItems="center" flexWrap="wrap" gap={0.75}>
+            <Typography id="comparison-guidance" variant="body2" color="text.secondary"
+              sx={{ fontWeight: evidence.length ? 700 : 400 }}>
+              {evidence.length ? 'Shared wording and identifiers'
+                : detail.status === 'ready' ? 'No shared phrases found. Compare the symptoms and steps in both reports.'
+                  : 'Check whether the reports describe the same symptoms and steps.'}
+            </Typography>
+            {evidence.map((term) => <Box key={term} component="mark"
+              sx={{ px: 0.75, py: 0.375, fontSize: '0.8125rem', fontFamily: mono, overflowWrap: 'anywhere' }}>
+              {term}
+            </Box>)}
+          </Stack>
+        </Paper>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
-          alignItems: 'start', gap: 2 }}>
-          <Report id="comparison-draft" label="Your submitted draft" title={draft.title} body={draft.body}
+          alignItems: 'start', gap: { xs: 2, md: 3 } }}>
+          <Report id="comparison-draft" label="Your draft" title={draft.title} body={draft.body}
             pattern={pattern} />
           {detail.status === 'ready' && (
-            <Report id="comparison-original" label={'GitHub issue #' + issue.issue_number}
-              title={detail.issue.title} body={detail.issue.body} pattern={pattern} />
+            <Report id="comparison-original" label={`GitHub issue #${issue.issue_number}`}
+              title={detail.issue.title} body={detail.issue.body} pattern={pattern} issueState={issue.state} />
           )}
           {detail.status === 'loading' && (
             <Paper variant="outlined" sx={{ p: 2 }}>
@@ -136,14 +165,7 @@ export function IssueComparison({ selection, onClose }: { selection: Comparison;
             </Alert>
           )}
         </Box>
-      </DialogContent>
-      <DialogActions sx={{ px: 3, py: 1.5, flexWrap: 'wrap', gap: 1 }}>
-        <Button href={issue.url} target="_blank" rel="noreferrer"
-          aria-label={'View issue #' + issue.issue_number + ' on GitHub in a new tab'}>
-          View on GitHub
-        </Button>
-        <Button onClick={onClose} variant="contained" autoFocus>Close comparison</Button>
-      </DialogActions>
+      </Stack>
     </Dialog>
   )
 }
