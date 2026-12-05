@@ -80,7 +80,7 @@ jobs:
           base = "http://127.0.0.1:8000"
           with urlopen(f"{base}/", timeout=5) as response:
               page = response.read().decode()
-          assert "<title>Issue Search</title>" in page
+          assert '<div id="root"></div>' in page, "The page is missing the React mount point"
           asset = re.search(r'<script[^>]+src="(/assets/[^"]+\.js)"', page)
           assert asset, "The page is missing its frontend bundle"
           with urlopen(base + asset[1], timeout=5) as response:
